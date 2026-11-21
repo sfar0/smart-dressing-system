@@ -85,7 +85,16 @@ h2 { color: var(--navy); font-size: 1.35rem; letter-spacing: -.03em; line-height
   padding: 5px 9px; font-size: .72rem; font-weight: 700;
 }
 .context-tag { background: var(--surface); color: var(--slate); }
+.context-weather-date {
+  display: block;
+  align-items : center;
+}
+.context-weather-icon{
+  width: 16px;
+  height : 16px;
+  object-fit : contain;
 
+}
 .outfit-card { margin-top: 14px; padding: 17px; border: 1px solid var(--line); border-radius: var(--radius); }
 .card-heading { align-items: flex-start; gap: 12px; }
 .card-heading h2 { margin-top: 3px; font-size: 1.12rem; }
@@ -162,7 +171,7 @@ h2 { color: var(--navy); font-size: 1.35rem; letter-spacing: -.03em; line-height
 .wardrobe-row .clothing-image { width: 58px; min-width: 58px; height: 58px; }
 .wardrobe-row .status { margin-left: auto; color: var(--teal); font-size: .7rem; font-weight: 700; }
 .wardrobe-row .status.unavailable { color: var(--warning); }
-.sticky-actions { position: sticky; bottom: 70px; padding-top: 10px; background: var(--surface); }
+.sticky-actions {bottom: 70px; padding-top: 10px; background: var(--surface); }
 .settings-card { display: grid; gap: 8px; }
 .color-list { display: flex; flex-wrap: wrap; gap: 7px; }
 .color-pill { padding: 6px 10px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); font-size: .75rem; font-weight: 700; }

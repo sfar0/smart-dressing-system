@@ -1,0 +1,19 @@
+{
+  "name": "smart_dressing_inf_engine",
+  "version": "1.0.0",
+  "description": "expert system for smart dressing app",
+  "main": "app.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "author": "Ahmed Khalil Sfar",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

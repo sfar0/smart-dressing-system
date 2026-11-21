@@ -33,9 +33,7 @@
       </nav>
       <section class="view is-active" id="today-view" aria-labelledby="today-title">
         <div class="intro">
-          <p class="eyebrow">Your wardrobe, ready for the day.</p>
-          <h2 id="today-title">Your outfit today.</h2>
-          <p class="muted">Based on the weather and your schedule.</p>
+          <h2 id="today-title">Outfit of the day</h2>
         </div>
 
         <select id="scenario-select" class="select-control scenario-field" aria-hidden="true" tabindex="-1"></select>
@@ -52,7 +50,10 @@
             <div class="outfit-side outfit-side-left" id="outfit-side-left"></div>
             <article class="context-card" aria-live="polite">
               <div class="context-main">
-                <span id="context-date">Today</span>
+                <div class="context-weather-date">
+                  <img class="context-weather-icon" src="assets/cloud-rain-solid-full.svg">
+                  <span id="context-date">Today</span>
+                </div>
                 <strong id="context-summary">—</strong>
               </div>
               <div class="context-tags" id="context-tags"></div>
@@ -114,9 +115,6 @@
     </main>
 
   </div>
-  <script src="js/data.js"></script>
-  <script src="js/context.js"></script>
-  <script src="js/scoring.js"></script>
-  <script src="js/ui.js?v=7"></script>
+  <script src="js/ui.js?v=8"></script>
 </body>
 </html>
