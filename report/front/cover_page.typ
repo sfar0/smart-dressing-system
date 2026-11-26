@@ -47,7 +47,7 @@
 
 // Project info
 #let project_title = [ // Project title (supports multiline)
-  Project Title
+  SmartDress: A Context-Aware Outfit Recommendation System
 ]
 
 // Jury members

@@ -29,7 +29,10 @@
 
 #show heading.where(level: 4): set heading(outlined: false)
 #show heading.where(level: 5): set heading(outlined: false)
-#include "chapters/ch03-Conception-Analysis.typ"
+#include "chapters/project-overview-requirements.typ"
+#include "chapters/context-modeling-and-interpretation.typ"
+#include "chapters/user-tasks-and-scenarios.typ"
+#include "chapters/system-design-implementation-evaluation.typ"
 #pagebreak()
 #show bibliography: it => {
   set page(
@@ -50,6 +53,4 @@
   it
 }
 #bibliography("references.bib", style: "ieee", full: true)
-
-
 

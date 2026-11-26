@@ -1,5 +1,5 @@
 
-// this contain all front content 
+// Front matter
 // the cover page in main
 #set page(footer: context {
     stack(
@@ -12,7 +12,5 @@
   numbering:"i")
   #counter(page).update(1)
 #set par(justify: true)
-//  #include "signature.typ"
-  #include "dedication.typ"
-  #include "acknowledgment.typ"
+  #include "abstract.typ"
   #include "navigation.typ"

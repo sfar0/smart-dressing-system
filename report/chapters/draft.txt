@@ -184,3 +184,10 @@ produced for the user (@interp_notes).
   caption: [Interpretation of the wardrobe inputs],
 )<interp_wardrobe>
 
+Center: “SmartDress context”
+Social: “Agenda: lecture, interview, sport, or party; event start and end time.”
+Temporal: “Simulated date and time; current or next event.”
+Spatial: “City and physical location are not implemented.”
+Computational: “Web interface, Express server, and predefined JSON data; no physical sensors are connected.”
+Spatiotemporal: “Temperature, rain probability, and weather changes over simulated time.”
+Connected User and wardrobe box: “Preferred colors and style; clothing category, warmth, water resistance, formality, status, and last-worn date.”

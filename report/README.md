@@ -1,11 +1,7 @@
-# PFE Report Template in Typst
+# SmartDress Report
 
-This template helps you produce a structured engineering report with:
-
-- A customizable cover page
-- Reusable chapter layout
-- Styled headings, tables, figures, and lists
-- Utility helpers for references and callouts
+The report is written in Typst. Its source is organized into front matter and four
+chapters, with figure placeholders for the user journey and component architecture.
 
 ## 1) Prerequisites
 
@@ -19,43 +15,38 @@ Choose one method:
 Build once:
 
 ```bash
-docker run --rm \
-  -v "$(pwd):/work" \
-  ghcr.io/typst/typst:0.14.2 \
-  compile /work/main.typ /work/main.pdf
+cd report
+typst compile main.typ main.pdf
 ```
 
 Live watch:
 
 ```bash
-docker run --rm \
-  -v "$(pwd):/work" \
-  ghcr.io/typst/typst:0.14.2 \
-  watch /work/main.typ /work/main.pdf
-```
-
-## 3) Run with Local Typst
-
-```bash
+cd report
 typst watch main.typ main.pdf
 ```
 
-## 4) Where to Edit
+Or compile with Docker from the repository root:
 
-- Cover page values: `front/cover_page.typ`
-- Chapter content: `chapters/ch02-host-organizations-project-context.typ`, `chapters/ch03-Conception-Analysis.typ`
-- Chapter template behavior: `_templates/chapter.typ`
-- Helper functions: `_lib/utils.typ`
-- Spacing scale: `constant.typ`
+```bash
+docker run --rm -v "$(pwd):/work" ghcr.io/typst/typst:0.14.2 \
+  compile /work/report/main.typ /work/report/main.pdf
+```
 
-## 5) Add a New Chapter
+## Source files
 
-1. Duplicate a chapter file from `chapters/`.
-2. Update `chapter_title` and `chapter_body`.
-3. Set chapter number in `#chapter_page("N", chapter_title)[...]`.
-4. Include the file in `main.typ`.
+- Cover and institution details: `front/cover_page.typ`
+- Abstract and front matter: `front/abstract.typ`, `front/navigation.typ`
+- Project overview and requirements: `chapters/project-overview-requirements.typ`
+- Context modeling and interpretation: `chapters/context-modeling-and-interpretation.typ`
+- User tasks and usage scenarios: `chapters/user-tasks-and-scenarios.typ`
+- System design, implementation, and evaluation: `chapters/system-design-implementation-evaluation.typ`
+- References: `references.bib`
+- Figure drawing instructions: `table-of-contents.md` and the placeholders in the chapters
 
-## 6) Reference Helpers
+Personal cover-page and jury fields still need to be filled in before submission.
+
+## Reference helpers
 
 Available helpers from `_lib/utils.typ`:
 
@@ -77,18 +68,8 @@ Example:
 As shown in #figureref(<fig_arch>), the flow is introduced in #titleref(<sec_overview>).
 ```
 
-## 7) Troubleshooting
+## Troubleshooting
 
 - `typst: command not found`: use Docker commands above.
 - Broken image/logo: verify relative file paths.
 - Chapter not shown: ensure it is included in `main.typ`.
-
-## 8) Contribution
-
-Contributions are welcome.
-
-If you want to contribute:
-
-1. Create a feature branch.
-2. Keep changes focused and documented.
-3. Open a pull request with a short description of what and why.
