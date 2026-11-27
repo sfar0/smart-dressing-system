@@ -61,12 +61,15 @@ backend to the frontend. The frontend still remains presentation-only.
 
 ## Prototype mapping
 
-The prototype simulates this behavior with fixed JSON scenarios:
+The prototype simulates this behavior with JSON scenarios. Each scenario
+contains multiple agenda events and, when weather is available, a timeline of
+weather values:
 
 ```text
 User selects a scenario
 → frontend sends { "scenarioId": "rainy-interview" }
-→ Express loads the scenario JSON
+→ Express loads the scenario JSON and obtains the current simulated time
+→ backend selects the current/next event and the corresponding weather entry
 → backend interprets and scores the context
 → backend returns a recommendation
 → frontend updates the static interface

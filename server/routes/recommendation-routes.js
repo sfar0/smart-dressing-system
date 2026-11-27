@@ -5,6 +5,8 @@ function createRecommendationRouter(controller) {
   router.post("/recommendations", controller.recommend);
   router.post("/recommendations/replacements", controller.replace);
   router.post("/recommendations/alternatives", controller.alternative);
+  router.post("/wardrobe/worn", controller.markWorn);
+  router.patch("/wardrobe/:itemId/status", controller.updateClothingStatus);
   return router;
 }
 

@@ -72,6 +72,7 @@ h2 { color: var(--navy); font-size: 1.35rem; letter-spacing: -.03em; line-height
   margin-top: 16px; padding: 15px; border: 1px solid var(--line);
   border-radius: var(--radius);
 }
+.context-card.context-unavailable { border-color: var(--warning); }
 .settings-card{
   background : var(--soft)
 }
@@ -86,12 +87,25 @@ h2 { color: var(--navy); font-size: 1.35rem; letter-spacing: -.03em; line-height
 }
 .context-tag { background: var(--surface); color: var(--slate); }
 .context-weather-date {
-  display: block;
-  align-items : center;
+ display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .context-weather-icon{
-  width: 16px;
-  height : 16px;
+  width: 24px;
+  height : 24px;
+  object-fit : contain;
+
+}
+.button-outfit-icon{
+  width: 21px;
+  height : 21px;
+  object-fit : contain;
+}
+
+.button-wardrobe-outfit-icon{
+  width: 32px;
+  height : 32px;
   object-fit : contain;
 
 }
@@ -169,12 +183,24 @@ h2 { color: var(--navy); font-size: 1.35rem; letter-spacing: -.03em; line-height
 .item-copy small { color: var(--slate); font-size: .72rem; }
 .wardrobe-row { justify-content: flex-start; }
 .wardrobe-row .clothing-image { width: 58px; min-width: 58px; height: 58px; }
-.wardrobe-row .status { margin-left: auto; color: var(--teal); font-size: .7rem; font-weight: 700; }
+.wardrobe-row .item-copy small { display: block; }
+.wardrobe-row .status { color: var(--teal); font-size: .7rem; font-weight: 700; }
 .wardrobe-row .status.unavailable { color: var(--warning); }
+.wardrobe-actions { display: grid; justify-items: end; gap: 5px; margin-left: auto; }
+.wardrobe-status-button {
+  padding: 4px 7px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--surface); color: var(--ink); font-size: .65rem;
+}
 .sticky-actions {bottom: 70px; padding-top: 10px; background: var(--surface); }
 .settings-card { display: grid; gap: 8px; }
-.color-list { display: flex; flex-wrap: wrap; gap: 7px; }
-.color-pill { padding: 6px 10px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); font-size: .75rem; font-weight: 700; }
+#preferences-form { display: grid; gap: 10px; }
+.preference-colors { min-width: 0; margin: 8px 0 0; padding: 0; border: 0; }
+.preference-colors legend { margin-bottom: 8px; }
+.color-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.color-option { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 999px; color: var(--teal); font-size: .75rem; font-weight: 700; text-transform: capitalize; }
+.color-option input { accent-color: var(--teal); }
+.preference-message { min-height: 1.2em; color: var(--teal); font-size: .78rem; }
+.preference-message.warning { color: var(--warning); }
 
 /* Phone design reference: pale canvas, bordered sections and four-view navigation. */
 body { background: #e7edf4; }

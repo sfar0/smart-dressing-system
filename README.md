@@ -20,7 +20,7 @@ The prototype uses:
 - Express for the backend API
 - JSON files for the data layer
 
-The recommendation logic and static scenario data run on the backend. The
+The recommendation logic and scenario timelines run on the backend. The
 frontend sends the selected scenario ID, waits for the response, and renders
 it; it does not interpret context or calculate scores.
 
@@ -64,6 +64,10 @@ npm start
 
 Then open `http://localhost:3000`. The same Express application serves the
 frontend and the `/api` endpoints.
+
+The browser polls for an updated recommendation every three seconds. The
+backend advances each scenario's simulated clock and selects the corresponding
+agenda event and weather timeline entry.
 
 Each recommendation request also prints a demonstrator trace in the server
 terminal. It shows the context transformation, every available candidate's
@@ -113,4 +117,4 @@ The prototype demonstrates:
 - unavailable clothing
 - unavailable weather
 - changing weather
-- changing activity
+- changing activity and weather

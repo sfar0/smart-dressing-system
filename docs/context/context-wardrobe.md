@@ -52,7 +52,19 @@ An item can have one of these statuses:
 - dirty: unavailable
 - in laundry: unavailable
 
-Only clean items can normally be recommended.
+Only clean items can normally be recommended. The user can manually mark a clean item dirty.
+Marking an outfit as worn also marks its selected items dirty and updates their last-worn dates.
+
+The valid status flow is:
+
+```text
+clean --(mark dirty or mark outfit worn)--> dirty
+dirty --(send to laundry)--> inLaundry
+inLaundry --(mark clean)--> clean
+```
+
+Manually marking an item dirty does not change its last-worn date; it only records that it is no
+longer available.
 
 If an important item is unavailable, the system should explain the
 substitution instead of silently presenting an impossible outfit:

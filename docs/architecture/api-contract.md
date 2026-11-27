@@ -11,9 +11,9 @@ POST /api/recommendations
 Content-Type: application/json
 ```
 
-For this static prototype, the frontend sends only the selected scenario ID.
-The backend loads the corresponding scenario, wardrobe, and profile data from
-JSON.
+For this static prototype, each recommendation request sends the selected
+scenario ID. The backend loads the corresponding scenario, wardrobe, and
+current profile data.
 
 ```http
 POST /api/recommendations
@@ -27,8 +27,8 @@ POST /api/recommendations
 }
 ```
 
-The scenario ID is the only recommendation input sent by the frontend. The
-scenario data remains on the backend.
+The scenario ID is the recommendation input. Scenario data remains on the
+backend.
 
 ### Success response
 
@@ -120,6 +120,44 @@ blocked
 
 The backend determines the status. The frontend only displays it.
 
+## Wardrobe status lifecycle
+
+The interface can manually mark a clean item dirty, send a dirty item to
+laundry, and mark an in-laundry item clean:
+
+```http
+PATCH /api/wardrobe/:itemId/status
+Content-Type: application/json
+
+{ "status": "dirty" }
+```
+
+The supported transitions are `clean` → `dirty` → `inLaundry` → `clean`.
+Manually marking an item dirty does not change its last-worn date. The
+separate `POST /api/wardrobe/worn` operation marks all selected clean outfit
+items dirty and updates their last-worn dates using simulated time.
+
+## Profile preferences
+
+The Preferences screen updates the user's preferred style and selected colors
+through:
+
+```http
+PATCH /api/profile
+Content-Type: application/json
+
+{
+  "preferredStyle": "casual",
+  "preferredColors": ["blue", "black"]
+}
+```
+
+Either field may be updated independently. Supported styles are `classic`,
+`casual`, and `sporty`; supported colors are `beige`, `black`, `blue`, `brown`,
+`gray`, `green`, `navy`, and `white`. An empty color list is allowed. Updated
+preferences are used by subsequent recommendations and are held in server
+memory until restart, like wardrobe status changes.
+
 ## Errors
 
 ### Invalid request
@@ -142,7 +180,7 @@ local or outdated recommendation.
 
 ## Supporting data endpoints
 
-The presentation layer uses these read-only endpoints to populate the static
+The presentation layer uses these endpoints to populate and update the
 interface:
 
 ```http
@@ -150,6 +188,7 @@ GET /api/scenarios
 GET /api/wardrobe
 GET /api/profile
 GET /api/health
+PATCH /api/profile
 ```
 
 The recommendation rules are not exposed through these endpoints. They remain

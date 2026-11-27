@@ -3,13 +3,20 @@ const path = require("node:path");
 const { createJsonRepositories } = require("./repositories/json-repository");
 const { createRecommendationService } = require("./services/recommendation-service");
 const { createRecommendationLogger } = require("./services/recommendation-logger");
+const { createSimulationClock } = require("./services/simulation-clock");
 const { createRecommendationController } = require("./controllers/recommendation-controller");
 const { createRecommendationRouter } = require("./routes/recommendation-routes");
 
-function createApp() {
+function createApp({ now, minutesPerSecond = Number(process.env.SIM_MINUTES_PER_SECOND) || 10, logger } = {}) {
   const app = express();
   const repositories = createJsonRepositories();
-  const service = createRecommendationService(repositories, createRecommendationLogger());
+  const clockOptions = { minutesPerSecond };
+  if (now) clockOptions.now = now;
+  const service = createRecommendationService(
+    repositories,
+    logger || createRecommendationLogger(),
+    createSimulationClock(clockOptions),
+  );
   const controller = createRecommendationController(service);
 
   app.use(express.json({ limit: "16kb" }));
@@ -20,6 +27,16 @@ function createApp() {
   });
   app.get("/api/wardrobe", (_request, response) => response.json(repositories.wardrobe.list()));
   app.get("/api/profile", (_request, response) => response.json(repositories.profile.get()));
+  app.patch("/api/profile", (request, response) => {
+    try {
+      return response.json(repositories.profile.update(request.body));
+    } catch (error) {
+      if (error.code !== "INVALID_REQUEST") throw error;
+      return response.status(400).json({
+        error: { code: error.code, message: error.message },
+      });
+    }
+  });
   app.use("/api", createRecommendationRouter(controller));
   app.use(express.static(path.resolve(__dirname, "..")));
 

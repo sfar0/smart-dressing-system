@@ -23,11 +23,16 @@
 
     <main>
       <nav class="screen-navigation" id="screen-navigation" aria-label="Main navigation">
-        <p class="section-label">Navigation · 4 views</p>
+        <p class="section-label">Navigation</p>
         <div class="screen-navigation-grid">
-          <button class="screen-nav-item is-active" type="button" data-view="today">▣ <span>Today's outfit</span></button>
+          <button class="screen-nav-item is-active" type="button" data-view="today"><img
+                                                                  src="assets/outfit_icon.png"
+                                                                  class="button-outfit-icon"/>
+                                                                  <span>Today's outfit</span></button>
           <button class="screen-nav-item" type="button" data-view="replace">⟳ <span>Replace an item</span></button>
-          <button class="screen-nav-item" type="button" data-view="wardrobe">♧ <span>Wardrobe</span></button>
+          <button class="screen-nav-item" type="button" data-view="wardrobe"><img
+                                                                  src="assets/wardrobe_icon.png"
+                                                                  class="button-wardrobe-outfit-icon"/> <span>Wardrobe</span></button>
           <button class="screen-nav-item" type="button" data-view="preferences">⚙ <span>Preferences</span></button>
         </div>
       </nav>
@@ -65,21 +70,20 @@
         </article>
 
         <div class="actions">
-          <button class="button button-primary" type="button" id="confirm-button">Save outfit</button>
+          <button class="button button-primary" type="button" id="confirm-button">Mark as worn</button>
           <button class="button button-secondary" type="button" id="another-button">Another option</button>
         </div>
       </section>
 
       <section class="view" id="replace-view" aria-labelledby="replace-title" hidden>
         <div class="intro">
-          <p class="eyebrow">Replace an item</p>
-          <h2 id="replace-title">Change one item and keep the rest of your outfit.</h2>
+          <h2 id="replace-title">Replace an item</h2>
         </div>
         <div class="context-card compact" id="replace-context"></div>
-        <p class="section-label">1. Choose a category</p>
+        <p class="section-label">Choose a category</p>
         <div class="category-tabs" id="category-tabs"></div>
         <div class="replace-current" id="replace-current"></div>
-        <p class="section-label">2. Choose from your wardrobe</p>
+        <p class="section-label"> Choose from your wardrobe</p>
         <p class="muted" id="available-count"></p>
         <div class="alternative-list" id="alternative-list"></div>
         <div class="actions sticky-actions">
@@ -102,19 +106,25 @@
           <h2 id="preferences-title">Profile and settings.</h2>
         </div>
         <article class="settings-card">
-          <p class="section-label">Preferred style</p>
-          <strong id="preferred-style"></strong>
-          <p class="section-label">Preferred colors</p>
-          <div class="color-list" id="preferred-colors"></div>
-        </article>
-        <article class="settings-card">
-          <p class="section-label">About</p>
-          <p class="muted">Predefined profile and wardrobe for this demo.</p>
+          <form id="preferences-form">
+            <label class="field-label" for="preferred-style">Preferred style</label>
+            <select class="select-control" id="preferred-style" name="preferredStyle">
+              <option value="classic">Classic</option>
+              <option value="casual">Casual</option>
+              <option value="sporty">Sporty</option>
+            </select>
+            <fieldset class="preference-colors">
+              <legend class="field-label">Preferred colors</legend>
+              <div class="color-options" id="preferred-colors"></div>
+            </fieldset>
+            <button class="button button-primary" type="submit" id="save-preferences">Save preferences</button>
+            <p class="preference-message" id="preferences-message" role="status" aria-live="polite"></p>
+          </form>
         </article>
       </section>
     </main>
 
   </div>
-  <script src="js/ui.js?v=8"></script>
+  <script src="js/ui.js?v=9"></script>
 </body>
 </html>

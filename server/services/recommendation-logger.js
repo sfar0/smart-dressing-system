@@ -3,7 +3,23 @@ function formatScore(score) {
 }
 
 function createRecommendationLogger(logger = console) {
+  const lastSnapshots = new Map();
+
   function logRecommendation({ scenario, context, candidatesByCategory, outfit, score, warnings, status, replacement }) {
+    const timeLabel = `${context.simulationDate} ${context.currentTime}`;
+    const snapshot = JSON.stringify({
+      event: context.referenceEvent?.id || context.eventType,
+      temperature: context.temperature,
+      precipitation: context.precipitation,
+      outfit: Object.fromEntries(Object.entries(outfit).map(([category, item]) => [category, item.id])),
+      warnings,
+      status,
+      replacement,
+    });
+    logger.log(`[simulation] ${scenario.name} — ${timeLabel}`);
+    if (lastSnapshots.get(scenario.id) === snapshot) return;
+    lastSnapshots.set(scenario.id, snapshot);
+
     logger.log("\n========== SmartDress recommendation ==========");
     logger.log(`Scenario: ${scenario.name} (${scenario.id})`);
     if (replacement) {

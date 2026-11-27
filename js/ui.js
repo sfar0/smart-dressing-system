@@ -1,7 +1,7 @@
 const CATEGORY_LABELS = {
-  top: "Top",
-  bottom: "Bottom",
-  outerLayer: "Outer layer",
+  top: "Shirts & sweaters",
+  bottom: "Pants",
+  outerLayer: "Coats & jackets",
   shoes: "Shoes",
 };
 
@@ -25,6 +25,8 @@ const ACTIVITY_LABELS = {
   everyday: "Everyday",
 };
 
+const PREFERRED_COLORS = ["beige", "black", "blue", "brown", "gray", "green", "navy", "white"];
+
 const state = {
   scenarioId: null,
   scenarios: [],
@@ -34,6 +36,7 @@ const state = {
   activeCategory: "top",
   selectedReplacementId: null,
   outfit: {},
+  outfitMarkedWorn: false,
 };
 
 async function requestJson(url, options) {
@@ -54,15 +57,29 @@ function showError(error) {
 
 function formatSituation(situation) {
   const event = situation.referenceEvent;
-  console.log(situation)
+  // console.log(situation)
   const eventType = String(event?.type || "").toLowerCase();
   const eventLabel = event
     ? `${ACTIVITY_LABELS[eventType] || event.type} · ${event.startTime}`
     : "Free day";
-  const weather = situation.weather.available
-    ? `${situation.weather.temperature.temperature}°C · ${situation.precipitation === "rainy" ? "Rain" : "Clear"}`
-    : "Weather unavailable";
+  const missingContext = situation.missingContext || [];
+  const weatherParts = [];
+  const temperature = situation.weather?.temperature?.temperature;
+  const precipitation = situation.precipitation;
+  if (Number.isFinite(temperature)) weatherParts.push(`${temperature}°C`);
+  if (precipitation === "rainy" || precipitation === "dry") {
+    weatherParts.push(precipitation);
+  }
+  const weather = missingContext.length
+    ? "Weather missing"
+    : weatherParts.join(" · ");
+  const weatherIcon = missingContext.length > 0
+    ? null
+    : situation.precipitation === "rainy"
+      ? "assets/cloud-rain-solid-full.svg"
+      : "assets/sun.png";
   return {
+    weatherIcon,
     eventLabel,
     weather,
     backgroundColor: TEMP_COLORS[situation.temperature] || COLORS.mildSoft,
@@ -71,17 +88,32 @@ function formatSituation(situation) {
 
 function renderContext(situation) {
   const labels = formatSituation(situation);
-  document.querySelector(".context-card").style.background = labels.backgroundColor;
+  const contextCard = document.querySelector(".context-card");
+  contextCard.style.background = labels.backgroundColor;
+  contextCard.classList.toggle("context-unavailable", (situation.missingContext || []).length > 0);
+  const img = document.querySelector(".context-weather-date .context-weather-icon");
+  img.hidden = !labels.weatherIcon;
+  if (labels.weatherIcon) img.src = labels.weatherIcon;
+  img.alt = (situation.missingContext || []).length
+    ? "Weather information incomplete"
+    : "Weather conditions";
+  document.querySelector("#context-date").textContent =
+    `${situation.date || "Today"} · ${situation.currentTime || ""}`;
   document.querySelector("#context-summary").textContent = labels.eventLabel;
   document.querySelector("#context-tags").innerHTML = `
     <span class="context-tag">${labels.weather}</span>
-    <span class="context-tag">${ACTIVITY_LABELS[situation.eventType] || situation.activity}</span>
   `;
 }
 
 function renderOutfit(recommendation) {
+  const previousIds = Object.values(state.outfit).map((item) => item.id).join(",");
+  const nextIds = Object.values(recommendation.outfit).map((item) => item.id).join(",");
+  if (previousIds && previousIds !== nextIds) state.outfitMarkedWorn = false;
   state.recommendation = recommendation;
   state.outfit = recommendation.outfit;
+  const wearButton = document.querySelector("#confirm-button");
+  wearButton.disabled = state.outfitMarkedWorn;
+  wearButton.textContent = state.outfitMarkedWorn ? "✓ Marked as worn" : "Mark as worn";
   const entries = Object.entries(recommendation.outfit);
   // console.log(entries)
   const renderCard = ([category, item]) => `
@@ -135,17 +167,62 @@ function renderWardrobe() {
   document.querySelector("#wardrobe-list").innerHTML = state.wardrobe.map((item) => `
     <article class="wardrobe-row">
       <div class="clothing-image">${item.image ? `<img src="${item.image}" alt="${item.name}">` : "Add clothing image"}</div>
-      <div class="item-copy"><strong>${item.name}</strong><small>${CATEGORY_LABELS[item.category]} · ${item.color}</small></div>
-      <span class="status ${item.status !== "clean" ? "unavailable" : ""}">${item.status === "clean" ? "Available" : "Unavailable"}</span>
+      <div class="item-copy">
+        <strong>${item.name}</strong>
+        <small>${CATEGORY_LABELS[item.category]} · ${item.color}</small>
+        <small>Last worn: ${item.lastWorn || "Never"}</small>
+      </div>
+      <div class="wardrobe-actions">
+        <span class="status ${item.status !== "clean" ? "unavailable" : ""}">${item.status === "clean" ? "Clean" : item.status === "inLaundry" ? "In laundry" : "Dirty"}</span>
+        ${item.status === "clean" ? `<button class="wardrobe-status-button" type="button" data-item-id="${item.id}" data-item-status="dirty">Mark dirty</button>` : ""}
+        ${item.status === "dirty" ? `<button class="wardrobe-status-button" type="button" data-item-id="${item.id}" data-item-status="inLaundry">Send to laundry</button>` : ""}
+        ${item.status === "inLaundry" ? `<button class="wardrobe-status-button" type="button" data-item-id="${item.id}" data-item-status="clean">Mark clean</button>` : ""}
+      </div>
     </article>
   `).join("");
 }
 
 function renderPreferences() {
-  document.querySelector("#preferred-style").textContent = state.profile.preferredStyle;
-  document.querySelector("#preferred-colors").innerHTML = state.profile.preferredColors
-    .map((color) => `<span class="color-pill">${color}</span>`).join("");
+  document.querySelector("#preferred-style").value = state.profile.preferredStyle;
+  const preferredColors = new Set(state.profile.preferredColors);
+  document.querySelector("#preferred-colors").innerHTML = PREFERRED_COLORS
+    .map((color) => `
+      <label class="color-option">
+        <input type="checkbox" name="preferredColors" value="${color}" ${preferredColors.has(color) ? "checked" : ""}>
+        <span>${color}</span>
+      </label>
+    `).join("");
 }
+
+document.querySelector("#preferences-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = document.querySelector("#save-preferences");
+  const message = document.querySelector("#preferences-message");
+  const preferredColors = [...document.querySelectorAll('input[name="preferredColors"]:checked')]
+    .map((input) => input.value);
+  button.disabled = true;
+  message.textContent = "Saving…";
+  message.classList.remove("warning");
+  try {
+    state.profile = await requestJson("/api/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        preferredStyle: document.querySelector("#preferred-style").value,
+        preferredColors,
+      }),
+    });
+    renderPreferences();
+    message.textContent = "Preferences saved. Updating your outfit…";
+    await loadRecommendation();
+    message.textContent = "Preferences saved.";
+  } catch (error) {
+    message.textContent = `Could not save preferences: ${error.message}`;
+    message.classList.add("warning");
+  } finally {
+    button.disabled = false;
+  }
+});
 
 function renderReplacement() {
   const situation = state.recommendation?.situation;
@@ -158,12 +235,18 @@ function renderReplacement() {
     `<button class="category-tab ${category === state.activeCategory ? "is-active" : ""}" type="button" data-category="${category}">${label}</button>`,
   ).join("");
   document.querySelector("#replace-current").innerHTML = current
-    ? `<div><span class="eyebrow">You are replacing</span><strong>${current.name}</strong></div><span class="muted">The rest stays the same.</span>`
+    ? `<div><span class="eyebrow">You are replacing</span><strong>${current.name}</strong>`
     : "<span class=\"muted\">No item in this category.</span>";
 
   const alternatives = state.wardrobe.filter(
-    (item) => item.category === state.activeCategory && item.status !== "dirty" && item.status !== "inLaundry",
+    (item) => item.category === state.activeCategory
+      && item.id !== current?.id
+      && item.status !== "dirty"
+      && item.status !== "inLaundry",
   );
+  if (!alternatives.some((item) => item.id === state.selectedReplacementId)) {
+    state.selectedReplacementId = null;
+  }
   document.querySelector("#available-count").textContent =
     `${alternatives.length} item${alternatives.length === 1 ? "" : "s"} available · Select one`;
   document.querySelector("#alternative-list").innerHTML = alternatives.map((item) => `
@@ -185,6 +268,7 @@ async function loadRecommendation() {
     });
     renderContext(recommendation.situation);
     renderOutfit(recommendation);
+    if (!document.querySelector("#replace-view").hidden) renderReplacement();
   } catch (error) {
     showError(error);
   }
@@ -204,6 +288,7 @@ function showView(viewName) {
 
 async function changeScenario(event) {
   state.scenarioId = event.target.value;
+  state.outfitMarkedWorn = false;
   document.querySelector("#scenario-select").value = state.scenarioId;
   document.querySelector("#scenario-select-bar").value = state.scenarioId;
   await loadRecommendation();
@@ -238,8 +323,32 @@ document.querySelector("#another-button").addEventListener("click", async () => 
 });
 
 document.querySelector("#confirm-button").addEventListener("click", (event) => {
-  event.currentTarget.textContent = "✓ Outfit saved";
+  markOutfitWorn(event.currentTarget);
 });
+
+async function refreshWardrobe() {
+  state.wardrobe = await requestJson("/api/wardrobe");
+  renderWardrobe();
+}
+
+async function markOutfitWorn(button) {
+  if (!state.recommendation || state.outfitMarkedWorn) return;
+  const itemIds = Object.values(state.outfit).map((item) => item.id);
+  button.disabled = true;
+  try {
+    await requestJson("/api/wardrobe/worn", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scenarioId: state.scenarioId, itemIds }),
+    });
+    await refreshWardrobe();
+    state.outfitMarkedWorn = true;
+    await loadRecommendation();
+  } catch (error) {
+    showError(error);
+    button.disabled = false;
+  }
+}
 document.querySelector("#cancel-replace").addEventListener("click", () => showView("today"));
 document.querySelector("#alternative-list").addEventListener("change", (event) => {
   state.selectedReplacementId = event.target.value;
@@ -257,14 +366,40 @@ document.querySelector("#apply-replace").addEventListener("click", async () => {
         itemId: state.selectedReplacementId,
       }),
     });
+
     state.selectedReplacementId = null;
+    state.outfitMarkedWorn = false;
     renderContext(recommendation.situation);
     renderOutfit(recommendation);
     showView("today");
   } catch (error) {
     showError(error);
+    button.disabled = false;
   }
 });
+
+document.querySelector("#wardrobe-list").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-item-status]");
+  if (!button) return;
+  button.disabled = true;
+  try {
+    await requestJson(`/api/wardrobe/${encodeURIComponent(button.dataset.itemId)}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: button.dataset.itemStatus }),
+    });
+    await refreshWardrobe();
+    await loadRecommendation();
+  } catch (error) {
+    showError(error);
+    button.disabled = false;
+  }
+});
+
+async function pollRecommendation() {
+  if (state.scenarioId) await loadRecommendation();
+  window.setTimeout(pollRecommendation, 3000);
+}
 
 async function initialize() {
   try {
@@ -278,6 +413,7 @@ async function initialize() {
     renderWardrobe();
     renderPreferences();
     await loadRecommendation();
+    window.setTimeout(pollRecommendation, 3000);
   } catch (error) {
     showError(error);
   }

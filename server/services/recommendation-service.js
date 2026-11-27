@@ -6,11 +6,34 @@ const {
 } = require("../domain/scoring");
 
 const VALID_CATEGORIES = new Set(["top", "bottom", "outerLayer", "shoes"]);
+const CATEGORY_LABELS = {
+  top: "shirt",
+  bottom: "pair of pants",
+  outerLayer: "coat or jacket",
+  shoes: "pair of shoes",
+};
 
-function getScenarioInputs(scenario) {
+function getScenarioInputs(scenario, simulationTime) {
+  const timeMinutes = simulationTime.currentTime.split(":").reduce(
+    (total, part) => total * 60 + Number(part),
+    0,
+  );
+  const weatherTimeline = scenario.weatherTimeline || [];
+  const timelineEntry = weatherTimeline
+    .filter((entry) => {
+      const [hours, minutes] = entry.time.split(":").map(Number);
+      return hours * 60 + minutes <= timeMinutes;
+    })
+    .sort((first, second) => first.time.localeCompare(second.time))
+    .at(-1);
+  const weather = timelineEntry
+    ? timelineEntry.weather
+    : scenario.weather || scenario.weatherStates?.[0] || null;
+
   return {
     ...scenario,
-    weather: scenario.weather || scenario.weatherStates?.[0] || null,
+    currentTime: simulationTime.currentTime,
+    weather,
     agenda:
       scenario.agenda?.length
         ? scenario.agenda
@@ -27,11 +50,21 @@ function getScenarioInputs(scenario) {
   };
 }
 
-function createRecommendation({ scenario, wardrobe, profile, replacement, excludedIds = [], logger }) {
+function createRecommendation({
+  scenario,
+  wardrobe,
+  profile,
+  replacement,
+  excludedIds = [],
+  logger,
+  simulationTime,
+}) {
   const context = interpretContext({
-    ...getScenarioInputs(scenario),
+    ...getScenarioInputs(scenario, simulationTime),
     userProfile: profile,
   });
+  context.currentTime = simulationTime.currentTime;
+  context.simulationDate = simulationTime.date;
   const scoredItems = {};
   const candidatesByCategory = {};
   const outfit = {};
@@ -39,11 +72,16 @@ function createRecommendation({ scenario, wardrobe, profile, replacement, exclud
 
   for (const category of context.requirements.requiredCategories) {
     const candidates = filterAvailableItems(wardrobe, category)
-      .map((item) => calculateItemScore(item, context.requirements, context.preferences))
+      .map((item) => calculateItemScore(
+        item,
+        context.requirements,
+        context.preferences,
+        new Date(`${simulationTime.date}T00:00:00Z`),
+      ))
       .sort((first, second) => second.score - first.score);
     candidatesByCategory[category] = candidates;
     if (!candidates[0]) {
-      warnings.push(`No available item was found for ${category}.`);
+      warnings.push(`No clean ${CATEGORY_LABELS[category]} is available.`);
       continue;
     }
 
@@ -55,7 +93,9 @@ function createRecommendation({ scenario, wardrobe, profile, replacement, exclud
 
     const chosen = selected || candidates[0];
     if (replacement?.category === category && !selected) {
-      const error = new Error(`Item "${replacement.itemId}" is not available for ${category}.`);
+      const error = new Error(
+        `Item "${replacement.itemId}" is not available in the ${CATEGORY_LABELS[category]} category.`,
+      );
       error.code = "INVALID_REQUEST";
       throw error;
     }
@@ -71,6 +111,17 @@ function createRecommendation({ scenario, wardrobe, profile, replacement, exclud
   }
 
   const score = calculateOutfitScore(scoredItems, outfit);
+  const missingContext = [];
+  if (!Number.isFinite(context.weather.temperature.temperature)) {
+    missingContext.push("temperature");
+  }
+  if (!Number.isFinite(context.weather.precipitation.rainProbability)) {
+    missingContext.push("rain probability");
+  }
+  if (missingContext.length > 0) {
+    warnings.push(`Weather missing: ${missingContext.join(" and ")}.`);
+  }
+
   const status =
     context.requirements.requiredCategories.some((category) => !outfit[category])
       ? "blocked"
@@ -83,9 +134,12 @@ function createRecommendation({ scenario, wardrobe, profile, replacement, exclud
     scenario: { id: scenario.id, name: scenario.name },
     situation: {
       eventType: context.eventType,
+      currentTime: simulationTime.currentTime,
+      date: simulationTime.date,
       activity: context.activity,
       temperature: context.temperature,
       precipitation: context.precipitation,
+      missingContext,
       referenceEvent: context.referenceEvent,
       weather: context.weather,
     },
@@ -108,6 +162,7 @@ function createRecommendation({ scenario, wardrobe, profile, replacement, exclud
     score,
     warnings,
     status,
+    simulationTime,
     replacement,
   });
   return recommendation;
@@ -121,7 +176,7 @@ function validateReplacement(replacement) {
   }
 }
 
-function createRecommendationService(repositories, logger) {
+function createRecommendationService(repositories, logger, simulationClock) {
   function recommend(scenarioId, replacement, excludedIds = []) {
     const scenario = repositories.scenarios.findById(scenarioId);
     if (!scenario) {
@@ -130,6 +185,7 @@ function createRecommendationService(repositories, logger) {
       throw error;
     }
     if (replacement) validateReplacement(replacement);
+    const simulationTime = simulationClock.getTime(scenario);
     return createRecommendation({
       scenario,
       wardrobe: repositories.wardrobe.list(),
@@ -137,10 +193,42 @@ function createRecommendationService(repositories, logger) {
       replacement,
       excludedIds,
       logger,
+      simulationTime,
     });
   }
 
-  return { recommend };
+  function markOutfitWorn(itemIds, scenarioId) {
+    if (
+      !Array.isArray(itemIds) ||
+      itemIds.length === 0 ||
+      itemIds.some((itemId) => typeof itemId !== "string") ||
+      new Set(itemIds).size !== itemIds.length
+    ) {
+      const error = new Error("A non-empty array of item IDs is required.");
+      error.code = "INVALID_REQUEST";
+      throw error;
+    }
+    const scenario = repositories.scenarios.findById(scenarioId);
+    if (!scenario) {
+      const error = new Error(`Unknown scenarioId "${scenarioId}".`);
+      error.code = "SCENARIO_NOT_FOUND";
+      throw error;
+    }
+    const simulationTime = simulationClock.getTime(scenario);
+    const items = repositories.wardrobe.markWorn(itemIds, simulationTime.date);
+    return { items, date: simulationTime.date };
+  }
+
+  function updateClothingStatus(itemId, status) {
+    if (!["clean", "dirty", "inLaundry"].includes(status)) {
+      const error = new Error("Status must be clean, dirty, or inLaundry.");
+      error.code = "INVALID_REQUEST";
+      throw error;
+    }
+    return repositories.wardrobe.updateStatus(itemId, status);
+  }
+
+  return { recommend, markOutfitWorn, updateClothingStatus };
 }
 
 module.exports = { createRecommendationService };

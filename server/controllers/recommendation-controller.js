@@ -1,5 +1,9 @@
 function sendError(response, error) {
-  const status = error.code === "SCENARIO_NOT_FOUND" ? 404 : error.code === "INVALID_REQUEST" ? 400 : 500;
+  const status = ["SCENARIO_NOT_FOUND", "ITEM_NOT_FOUND"].includes(error.code)
+    ? 404
+    : ["INVALID_REQUEST", "INVALID_ITEM_STATUS"].includes(error.code)
+      ? 400
+      : 500;
   response.status(status).json({
     error: {
       code: error.code || "INTERNAL_ERROR",
@@ -56,7 +60,30 @@ function createRecommendationController(service) {
     }
   }
 
-  return { recommend, replace, alternative };
+  function markWorn(request, response) {
+    const { scenarioId, itemIds } = request.body || {};
+    try {
+      if (typeof scenarioId !== "string" || !scenarioId.trim()) {
+        const error = new Error("A valid scenarioId is required.");
+        error.code = "INVALID_REQUEST";
+        throw error;
+      }
+      return response.json(service.markOutfitWorn(itemIds, scenarioId));
+    } catch (error) {
+      return sendError(response, error);
+    }
+  }
+
+  function updateClothingStatus(request, response) {
+    const { status } = request.body || {};
+    try {
+      return response.json(service.updateClothingStatus(request.params.itemId, status));
+    } catch (error) {
+      return sendError(response, error);
+    }
+  }
+
+  return { recommend, replace, alternative, markWorn, updateClothingStatus };
 }
 
 module.exports = { createRecommendationController };

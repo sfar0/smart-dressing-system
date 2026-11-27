@@ -32,8 +32,10 @@ service used by the system.
 
 ## Prototype
 
-The prototype does not call a weather API. The selected scenario provides
-fixed temperature and rain probability values that simulate the real weather
-data.
-
+The prototype does not call a weather API. The selected scenario provides a
+weather timeline of temperature and rain-probability values. As simulated time
+advances, the backend selects the most recent timeline entry reached and returns
+the updated values to the interface. In the weather-unavailable scenario, both
+values remain missing and the interface reports that missing context instead
+of inventing values.
 
