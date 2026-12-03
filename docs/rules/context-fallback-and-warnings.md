@@ -67,6 +67,7 @@ Non-critical situations include:
 - preferred style is unavailable
 - an item was worn recently
 - weather data is unavailable
+- the selected clean item falls below the 75th-percentile suitability score for its category
 - final score is between `50` and `64`
 
 Example:
@@ -74,6 +75,14 @@ Example:
 ```text
 No waterproof coat is available. A clean water-resistant jacket was selected.
 ```
+
+For the category-quality warning, every item in the category is scored, including
+dirty and in-laundry items; only clean items remain eligible for selection. The
+backend calculates the 75th percentile (Q75) from all category scores using
+linear interpolation. If the selected clean item's score is below Q75, it adds
+a short warning that the clean selection is a weaker match and names up to two
+higher-scoring unavailable items. The rule applies to every required clothing
+category.
 
 ```text
 recommendation status: available with warning

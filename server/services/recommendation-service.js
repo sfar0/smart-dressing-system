@@ -2,6 +2,7 @@ const { interpretContext } = require("../domain/context");
 const {
   filterAvailableItems,
   calculateItemScore,
+  calculateQuantile,
   calculateOutfitScore,
 } = require("../domain/scoring");
 
@@ -12,6 +13,11 @@ const CATEGORY_LABELS = {
   outerLayer: "coat or jacket",
   shoes: "pair of shoes",
 };
+const AVAILABILITY_LABELS = {
+  dirty: "dirty",
+  inLaundry: "in laundry",
+};
+const FALLBACK_WARNING_QUANTILE = 0.75;
 
 function getScenarioInputs(scenario, simulationTime) {
   const timeMinutes = simulationTime.currentTime.split(":").reduce(
@@ -66,12 +72,14 @@ function createRecommendation({
   context.currentTime = simulationTime.currentTime;
   context.simulationDate = simulationTime.date;
   const scoredItems = {};
-  const candidatesByCategory = {};
+  const rankedItemsByCategory = {};
   const outfit = {};
   const warnings = [];
 
   for (const category of context.requirements.requiredCategories) {
-    const candidates = filterAvailableItems(wardrobe, category)
+    const availableItems = new Set(filterAvailableItems(wardrobe, category));
+    const rankedItems = wardrobe
+      .filter((item) => item.category === category)
       .map((item) => calculateItemScore(
         item,
         context.requirements,
@@ -79,7 +87,8 @@ function createRecommendation({
         new Date(`${simulationTime.date}T00:00:00Z`),
       ))
       .sort((first, second) => second.score - first.score);
-    candidatesByCategory[category] = candidates;
+    rankedItemsByCategory[category] = rankedItems;
+    const candidates = rankedItems.filter(({ item }) => availableItems.has(item));
     if (!candidates[0]) {
       warnings.push(`No clean ${CATEGORY_LABELS[category]} is available.`);
       continue;
@@ -101,6 +110,26 @@ function createRecommendation({
     }
     outfit[category] = chosen.item;
     scoredItems[category] = chosen;
+
+    const threshold = calculateQuantile(
+      rankedItems.map(({ score: itemScore }) => itemScore),
+      FALLBACK_WARNING_QUANTILE,
+    );
+    if (threshold !== null && chosen.score < threshold) {
+      const betterUnavailable = rankedItems
+        .filter(({ item, score: itemScore }) =>
+          itemScore > chosen.score && !availableItems.has(item))
+        .slice(0, 2)
+        .map(({ item }) => {
+          const itemLabel = category === "outerLayer" && item.waterResistance === "waterproof"
+            ? "the waterproof coat"
+            : `a ${CATEGORY_LABELS[category]}`;
+          return `${itemLabel} is ${AVAILABILITY_LABELS[item.status] || "unavailable"}`;
+        });
+      warnings.push(betterUnavailable.length
+        ? `We chose a less suitable ${CATEGORY_LABELS[category]} because ${betterUnavailable.join(", ")}.`
+        : `The clean ${CATEGORY_LABELS[category]} may be a weaker match.`);
+    }
   }
 
   if (
@@ -157,7 +186,7 @@ function createRecommendation({
   logger?.logRecommendation({
     scenario,
     context,
-    candidatesByCategory,
+    candidatesByCategory: rankedItemsByCategory,
     outfit,
     score,
     warnings,

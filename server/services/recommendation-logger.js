@@ -33,14 +33,15 @@ function createRecommendationLogger(logger = console) {
     logger.log(`  Required categories: ${context.requirements.requiredCategories.join(", ")}`);
     logger.log(`  Preferences: style=${context.preferences.style || "none"}, colors=${context.preferences.colors.join(", ") || "none"}`);
 
-    logger.log("\n2. Available item scores");
+    logger.log("\n2. Item scores by category (ranked, including unavailable items)");
     for (const [category, candidates] of Object.entries(candidatesByCategory)) {
       logger.log(`  ${category}:`);
-      for (const candidate of candidates) {
+      for (const [index, candidate] of candidates.entries()) {
         const matches = Object.entries(candidate.matches)
           .map(([name, value]) => `${name}=${value.toFixed(2)}`)
           .join(", ");
-        logger.log(`    ${candidate.item.name}: ${formatScore(candidate.score)}/100 (${matches})`);
+        const status = candidate.item.status || "available";
+        logger.log(`    #${index + 1} ${candidate.item.name}: ${formatScore(candidate.score)}/100 [${status}] (${matches})`);
       }
     }
 

@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createApp } = require("../app");
 const scenarioData = require("../data/scenarios.json");
+const { calculateQuantile } = require("../domain/scoring");
 
 let server;
 let baseUrl;
@@ -83,6 +84,11 @@ test("reports missing weather fields and returns a warning status", async () => 
   assert.match(recommendation.warnings.join(" "), /Weather missing: temperature and rain probability/);
 });
 
+test("calculates the 75th percentile using linear interpolation", () => {
+  assert.equal(calculateQuantile([0, 10, 20, 30], 0.75), 22.5);
+  assert.equal(calculateQuantile([], 0.75), null);
+});
+
 test("weather timeline changes temperature and rain probability with simulated time", async () => {
   const firstResponse = await fetch(`${baseUrl}/api/recommendations`, {
     method: "POST",
@@ -131,6 +137,23 @@ test("weather timeline changes temperature and rain probability with simulated t
   assert.equal(fourth.situation.referenceEvent.type, "sport");
   assert.equal(fourth.situation.weather.temperature.temperature, 30);
   assert.equal(fourth.situation.weather.precipitation.rainProbability, 0);
+});
+
+test("warns when the selected clean coat falls below its category Q75", async () => {
+  const response = await fetch(`${baseUrl}/api/recommendations`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scenarioId: "rainy-interview" }),
+  });
+  const recommendation = await response.json();
+  const warnings = recommendation.warnings.join(" ");
+
+  assert.equal(response.status, 200);
+  assert.notEqual(recommendation.outfit.outerLayer.id, "navy-waterproof-coat");
+  assert.match(warnings, /less suitable coat or jacket/);
+  assert.match(warnings, /the waterproof coat is dirty/);
+  assert.doesNotMatch(warnings, /Navy waterproof coat/);
+  assert.doesNotMatch(warnings, /75th-percentile|suitability threshold|rank \d+ of \d+/);
 });
 
 test("supports item replacement", async () => {

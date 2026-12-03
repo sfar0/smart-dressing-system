@@ -148,9 +148,20 @@ function renderOutfit(recommendation) {
   badge.classList.toggle("warning", warning);
   const explanation = document.querySelector("#explanation");
   explanation.classList.toggle("warning", warning);
-  explanation.textContent = recommendation.warnings.length
-    ? `${recommendation.explanation} ${recommendation.warnings.join(" ")}`
-    : recommendation.explanation;
+  if (recommendation.warnings.length) {
+    const warningList = document.createElement("ul");
+    const visibleWarnings = recommendation.warnings.length > 3
+      ? [...recommendation.warnings.slice(0, 2), "Other outfit details also need attention."]
+      : recommendation.warnings;
+    for (const message of visibleWarnings) {
+      const item = document.createElement("li");
+      item.textContent = message;
+      warningList.append(item);
+    }
+    explanation.replaceChildren(warningList);
+  } else {
+    explanation.textContent = recommendation.explanation;
+  }
 }
 
 function renderScenarios() {
@@ -374,7 +385,6 @@ document.querySelector("#apply-replace").addEventListener("click", async () => {
     showView("today");
   } catch (error) {
     showError(error);
-    button.disabled = false;
   }
 });
 
