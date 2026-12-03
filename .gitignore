@@ -1,3 +1,4 @@
 *.pdf
 .obsidian/
 server/node_modules/
+*.bkp

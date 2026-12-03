@@ -1,0 +1,193 @@
+  #heading(depth: 2)[Context Information]
+  #lvl_4_ab_lvl_2_dwn
+The context information used by the system is classified by source (@ctx_source) and by how it changes over time (@ctx_time).
+
+#figure(
+  table(
+    columns: (1fr, 1fr, 1fr),
+    table.header([*User*], [*Platform*], [*Environment*]),
+    [
+      - Gender
+      - Height
+      - Age
+      - Skin tone
+      - Preferred colors
+      - Style
+      - City
+      - Wardrobe (name, category, color, water resistance, warmth, formality, status, last worn date)
+    ],
+    [
+      - Device: PC (web browser)
+      - Screen size
+      - Mouse and keyboard
+    ],
+    [
+      - Temperature
+      - agenda (Event type, start and end time)
+      - Rain probability
+      - Date and hour
+    ],
+  ),
+  caption: [Context information by source],
+)<ctx_source>
+
+#figure(
+  table(
+    columns: (1fr, 1fr),
+    table.header([*Relatively static*], [*Dynamic*]),
+    [
+      - Gender, height, age, skin tone
+      - Preferred colors, style
+      - Wardrobe attributes (name, category, color, water resistance, warmth, formality)
+      - Platform characteristics
+    ],
+    [
+      - Temperature
+      - Rain probability
+      - Date and hour
+      - Event type, start and end time
+      - City
+      - Wardrobe status and last worn date
+    ],
+  ),
+  caption: [Context information by variability],
+)<ctx_time>
+#[
+  #set list(indent: 0pt, body-indent: 0.5em)
+  #set par(justify: false)
+  #figure(
+    table(
+      columns: (1fr, 2fr, 1.3fr),
+      // align : (left+horizen , left+horizen, left+horizen),
+      table.header([*Physical sensors*], [*Software sources*], [*External services*]),
+      [
+- Temperature sensor (optional)
+- GPS (optional)
+    ],
+    [
+- Agenda (event type, start and end time)
+- Profile (gender, height, age, skin tone, preferred colors, style, cold sensitivity)
+- Database (wardrobe: name, category, color, water resistance, warmth, formality, status, last worn date)
+- Operating system (date and hour)
+- Device (screen size, input type)
+    ],
+    [
+- Weather (temperature, rain probability)
+    ],
+  ),
+  caption: [Context information by acquisition source],
+)<ctx_acquisition>
+]
+
+  #heading(depth: 2)[Context Interpretation]
+  #lvl_4_ab_lvl_2_dwn
+  #text()[
+    The system transforms the raw inputs into a small set of situation labels. Each group of
+    inputs has its own table: weather (@interp_weather), agenda (@interp_event, @interp_day,
+    @interp_notes), user (@interp_user), and wardrobe (@interp_wardrobe).
+  ]
+  #heading(depth: 3)[Weather]
+  #lvl_3_dwn_lvl_5_ab
+#figure(
+  table(
+    columns: (1.3fr, 1fr, 1fr),
+    inset: 8pt,
+    table.header([*Raw input*], [*Value*], [*Situation*]),
+
+    table.cell(rowspan: 3)[Temperature], [< 10 °C], [cold],
+    [10 to 24 °C], [mild],
+    [≥ 25 °C], [hot],
+
+    table.cell(rowspan: 2)[Rain probability], [< 50 %], [dry],
+    [≥ 50 %], [rainy],
+
+  ),
+  caption: [Interpretation of the weather inputs],
+)<interp_weather>
+
+#heading(depth: 3)[Agenda]
+#lvl_3_dwn_lvl_5_ab
+The agenda contains one or more events. Each event is first interpreted separately
+(@interp_event). The list of events is then reduced to a single situation for the day
+(@interp_day), using the priority order *formal > festive > casual > sporty*. Finally, notes are
+produced for the user (@interp_notes).
+
+#figure(
+  table(
+    columns: (1.3fr, 1fr, 1fr),
+    inset: 8pt,
+    table.header([*Raw input (per event)*], [*Value*], [*Event situation*]),
+
+    table.cell(rowspan: 4)[Event type], [interview], [formal],
+    [party], [festive],
+    [lecture], [casual],
+    [sport], [sporty],
+  ),
+  caption: [Interpretation of one event],
+)<interp_event>
+
+#figure(
+  table(
+    columns: (3em, 1fr, 1fr),
+    inset: 8pt,
+    table.header([*ID*], [*Condition*], [*Day situation*]),
+
+    [A1], [The list contains a formal event], [formal],
+    [A2], [No formal event, but a festive one], [festive],
+    [A3], [No formal or festive event, but a casual one], [casual],
+    [A4], [Only sporty events], [sporty],
+    [A5], [Empty agenda], [casual (default)],
+  ),
+  caption: [Reduction of the event list to the situation of the day],
+)<interp_day>
+
+#pagebreak()
+#figure(
+  table(
+    columns: (1fr, 1fr),
+    inset: 8pt,
+    table.header([*Condition*], [*Note displayed*]),
+
+    [A sporty event exists, but the situation of the day is not sporty],
+    [Sport at [time], bring sportswear.],
+
+    [Two or more events with different situations],
+    [Outfit chosen for the most formal event: [event, time].],
+  ),
+  caption: [Notes produced by the agenda],
+)<interp_notes>
+#heading(depth: 3)[User]
+#lvl_3_dwn_lvl_5_ab
+#figure(
+  table(
+    columns: (1.3fr, 1fr, 1fr),
+    inset: 8pt,
+    table.header([*Raw input*], [*Value*], [*Situation*]),
+
+    [Style], [casual, classic, sporty, streetwear], [The same style label],
+    [Preferred colors], [List of colors], [Liked colors],
+  ),
+  caption: [Interpretation of the user inputs],
+)<interp_user>
+
+#heading(depth: 3)[Wardrobe]
+#lvl_3_dwn_lvl_5_ab
+
+#figure(
+  table(
+    columns: (1.3fr, 1fr, 1fr),
+    inset: 8pt,
+    table.header([*Raw input*], [*Value*], [*Situation*]),
+    table.cell(rowspan: 2)[Last worn date], [within 2 days], [recently worn],
+    [more than 2 days], [not recent],
+  ),
+  caption: [Interpretation of the wardrobe inputs],
+)<interp_wardrobe>
+
+Center: “SmartDress context”
+Social: “Agenda: lecture, interview, sport, or party; event start and end time.”
+Temporal: “Simulated date and time; current or next event.”
+Spatial: “City and physical location are not implemented.”
+Computational: “Web interface, Express server, and predefined JSON data; no physical sensors are connected.”
+Spatiotemporal: “Temperature, rain probability, and weather changes over simulated time.”
+Connected User and wardrobe box: “Preferred colors and style; clothing category, warmth, water resistance, formality, status, and last-worn date.”
