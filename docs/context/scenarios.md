@@ -13,8 +13,7 @@ keeps weather missing to demonstrate degraded context.
 | Busy agenda | 10:00 | Lecture 09:00–11:00; interview 14:00–15:00; sport 18:00–19:00 | Changes at 14:00 and 18:00. |
 | Unavailable clothing | 07:30 | Lecture 09:00–11:00; interview 13:00–14:00; sport 18:00–19:00 | Starts at 9 °C / 90%; changes at 13:00 and 18:00. |
 | Weather unavailable | 18:00 | Lecture 14:00–16:00; interview 17:00–17:30; party 20:00–23:00 | Both temperature and rain probability remain unavailable. |
-| Changing weather | 08:00 | Lecture 09:00–11:00; interview 14:00–15:00; sport 18:00–19:00 | Changes at 08:00, 11:00, 14:00, and 18:00. |
-| Changing activity and weather | 08:00 | Lecture 09:00–11:00; interview 14:00–15:00; sport 18:00–19:00 | Changes at 14:00 and 18:00. |
+| Changing activity and weather | 08:00 | Lecture 09:00–11:00; interview 14:00–15:00; sport 18:00–19:00 | Changes at 08:00, 11:00, 14:00, and 18:00, combining activity and weather adaptation. |
 
 ## What to demonstrate
 
@@ -23,8 +22,7 @@ keeps weather missing to demonstrate degraded context.
 - **Busy agenda:** the reference event changes as simulated time passes and weather follows its timeline.
 - **Unavailable clothing:** dirty items are excluded and the best clean alternatives are selected.
 - **Weather unavailable:** recommendations continue with a warning and without invented weather values.
-- **Changing weather:** observe the displayed temperature and rain probability, activity, and outfit change during the day.
-- **Changing activity and weather:** observe both the reference event and weather adaptation over time.
+- **Changing activity and weather:** observe both the reference event and weather adaptation over time in one combined timeline.
 
 The browser polls the recommendation endpoint every three seconds. At the default clock speed of
 ten simulated minutes per real second, each poll usually advances the displayed time by about

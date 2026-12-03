@@ -93,23 +93,24 @@ test("weather timeline changes temperature and rain probability with simulated t
   const firstResponse = await fetch(`${baseUrl}/api/recommendations`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ scenarioId: "changing-weather" }),
+    body: JSON.stringify({ scenarioId: "changing-activity" }),
   });
   const first = await firstResponse.json();
 
   assert.equal(first.situation.currentTime, "08:00");
-  assert.equal(first.situation.weather.temperature.temperature, 7);
+  assert.equal(first.situation.weather.temperature.temperature, 18);
   assert.equal(first.situation.weather.precipitation.rainProbability, 10);
 
   clockNow += 3000;
   const secondResponse = await fetch(`${baseUrl}/api/recommendations`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ scenarioId: "changing-weather" }),
+    body: JSON.stringify({ scenarioId: "changing-activity" }),
   });
   const second = await secondResponse.json();
   assert.equal(second.situation.currentTime, "11:00");
   assert.equal(second.situation.referenceEvent.type, "interview");
+  assert.equal(second.situation.referenceEvent.state, "upcoming");
   assert.equal(second.situation.weather.temperature.temperature, 18);
   assert.equal(second.situation.weather.precipitation.rainProbability, 35);
 
@@ -117,7 +118,7 @@ test("weather timeline changes temperature and rain probability with simulated t
   const thirdResponse = await fetch(`${baseUrl}/api/recommendations`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ scenarioId: "changing-weather" }),
+    body: JSON.stringify({ scenarioId: "changing-activity" }),
   });
   const third = await thirdResponse.json();
   assert.equal(third.situation.currentTime, "14:00");
@@ -130,7 +131,7 @@ test("weather timeline changes temperature and rain probability with simulated t
   const fourthResponse = await fetch(`${baseUrl}/api/recommendations`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ scenarioId: "changing-weather" }),
+    body: JSON.stringify({ scenarioId: "changing-activity" }),
   });
   const fourth = await fourthResponse.json();
   assert.equal(fourth.situation.currentTime, "18:00");

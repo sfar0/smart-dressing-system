@@ -65,27 +65,19 @@ warning and does not claim weather protection.
 
 **Result:** supported.
 
-### 6. Changing weather
+### 6. Changing activity and weather
 
-With the activity and wardrobe unchanged:
-
-```text
-7 °C  → warm clothes + outer layer
-18 °C → lighter clothes + optional outer layer
-30 °C → light clothes + no outer layer
-```
-
-**Result:** supported.
-
-### 7. Changing activity
-
-With weather and wardrobe unchanged:
+In the combined `changing-activity` scenario, activity and weather both evolve:
 
 ```text
-lecture   → casual
-interview → formal
-sport     → sporty and comfortable
+08:00 lecture + 18 °C / 10 % rain → casual, medium warmth, outer layer optional
+11:00 interview upcoming + 18 °C / 35 % rain → formal, medium warmth, outer layer optional
+14:00 interview + 7 °C / 80 % rain → formal, warm clothes, waterproof outer layer required
+18:00 sport + 30 °C / 0 % rain → sporty, light clothes, no outer layer
 ```
+
+The combined `changing-activity` scenario varies both inputs through the day. The system updates
+the activity mapping and temperature/rain requirements from the same simulated timeline.
 
 **Result:** supported.
 
@@ -101,4 +93,3 @@ The following topics remain recorded for the implementation phase:
 The core theory is validated for the current scenarios. The rainy interview
 scenario should either keep its explicit compromise warning or later add a
 clean formal waterproof coat to the prototype wardrobe.
-

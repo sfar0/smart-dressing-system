@@ -212,9 +212,8 @@
 
   The browser requests an updated recommendation every three seconds. At the default speed, this
   is approximately thirty simulated minutes per update. Each request recalculates the event and
-  weather for the current simulated time. In the changing-weather and changing-activity
-  scenarios, weather entries are selected from the scenario timeline, so a change can update
-  context and outfit. Each
+  weather for the current simulated time. In the combined changing-activity-and-weather scenario,
+  weather entries are selected from the timeline, so changes update both context and outfit. Each
   scenario has its own clock; clock state and wardrobe mutations are held in server memory and
   reset when the server restarts.
 
@@ -253,7 +252,7 @@
     table(
       columns: (1.2fr, 2.8fr),
       table.header([*Verification area*], [*Expected result*]),
-      [Scenario coverage], [All seven scenarios return a valid recommendation status.],
+      [Scenario coverage], [All six scenarios return a valid recommendation status.],
       [Context quality], [Missing temperature or rain probability is identified and warned about.],
       [Time adaptation], [Advancing simulated time changes the selected event and timeline weather.],
       [Availability ranking], [All category items are scored; a clean selection below Q75 is explained with higher-ranked unavailable items.],

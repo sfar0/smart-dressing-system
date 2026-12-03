@@ -37,6 +37,9 @@ const state = {
   selectedReplacementId: null,
   outfit: {},
   outfitMarkedWorn: false,
+  userSelectedOutfit: false,
+  userSelectionContextKey: null,
+  recommendationVersion: 0,
 };
 
 async function requestJson(url, options) {
@@ -103,6 +106,19 @@ function renderContext(situation) {
   document.querySelector("#context-tags").innerHTML = `
     <span class="context-tag">${labels.weather}</span>
   `;
+}
+
+function getContextKey(situation) {
+  const event = situation.referenceEvent;
+  return JSON.stringify({
+    event: event
+      ? [event.id, event.type, event.state, event.startTime, event.endTime]
+      : null,
+    activity: situation.activity,
+    temperature: situation.weather?.temperature?.temperature ?? null,
+    rainProbability: situation.weather?.precipitation?.rainProbability ?? null,
+    missingContext: situation.missingContext || [],
+  });
 }
 
 function renderOutfit(recommendation) {
@@ -207,6 +223,9 @@ function renderPreferences() {
 
 document.querySelector("#preferences-form").addEventListener("submit", async (event) => {
   event.preventDefault();
+  state.userSelectedOutfit = false;
+  state.userSelectionContextKey = null;
+  state.recommendationVersion += 1;
   const button = document.querySelector("#save-preferences");
   const message = document.querySelector("#preferences-message");
   const preferredColors = [...document.querySelectorAll('input[name="preferredColors"]:checked')]
@@ -271,13 +290,28 @@ function renderReplacement() {
 }
 
 async function loadRecommendation() {
+  const requestVersion = state.recommendationVersion;
+  const requestScenarioId = state.scenarioId;
   try {
     const recommendation = await requestJson("/api/recommendations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ scenarioId: state.scenarioId }),
+      body: JSON.stringify({ scenarioId: requestScenarioId }),
     });
+    if (
+      requestVersion !== state.recommendationVersion
+      || requestScenarioId !== state.scenarioId
+    ) return;
     renderContext(recommendation.situation);
+    if (state.userSelectedOutfit) {
+      if (getContextKey(recommendation.situation) === state.userSelectionContextKey) {
+        if (state.recommendation) state.recommendation.situation = recommendation.situation;
+        if (!document.querySelector("#replace-view").hidden) renderReplacement();
+        return;
+      }
+      state.userSelectedOutfit = false;
+      state.userSelectionContextKey = null;
+    }
     renderOutfit(recommendation);
     if (!document.querySelector("#replace-view").hidden) renderReplacement();
   } catch (error) {
@@ -300,6 +334,9 @@ function showView(viewName) {
 async function changeScenario(event) {
   state.scenarioId = event.target.value;
   state.outfitMarkedWorn = false;
+  state.userSelectedOutfit = false;
+  state.userSelectionContextKey = null;
+  state.recommendationVersion += 1;
   document.querySelector("#scenario-select").value = state.scenarioId;
   document.querySelector("#scenario-select-bar").value = state.scenarioId;
   await loadRecommendation();
@@ -319,13 +356,22 @@ document.addEventListener("click", (event) => {
 document.querySelector("#scenario-select").addEventListener("change", changeScenario);
 document.querySelector("#scenario-select-bar").addEventListener("change", changeScenario);
 document.querySelector("#another-button").addEventListener("click", async () => {
+  state.recommendationVersion += 1;
+  const requestVersion = state.recommendationVersion;
+  const requestScenarioId = state.scenarioId;
   const excludedIds = Object.values(state.outfit).map((item) => item.id).filter(Boolean);
   try {
     const recommendation = await requestJson("/api/recommendations/alternatives", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ scenarioId: state.scenarioId, excludedIds }),
+      body: JSON.stringify({ scenarioId: requestScenarioId, excludedIds }),
     });
+    if (
+      requestVersion !== state.recommendationVersion
+      || requestScenarioId !== state.scenarioId
+    ) return;
+    state.userSelectedOutfit = true;
+    state.userSelectionContextKey = getContextKey(recommendation.situation);
     renderContext(recommendation.situation);
     renderOutfit(recommendation);
   } catch (error) {
@@ -344,6 +390,9 @@ async function refreshWardrobe() {
 
 async function markOutfitWorn(button) {
   if (!state.recommendation || state.outfitMarkedWorn) return;
+  state.userSelectedOutfit = false;
+  state.userSelectionContextKey = null;
+  state.recommendationVersion += 1;
   const itemIds = Object.values(state.outfit).map((item) => item.id);
   button.disabled = true;
   try {
@@ -367,19 +416,28 @@ document.querySelector("#alternative-list").addEventListener("change", (event) =
 });
 document.querySelector("#apply-replace").addEventListener("click", async () => {
   if (!state.selectedReplacementId) return;
+  state.recommendationVersion += 1;
+  const requestVersion = state.recommendationVersion;
+  const requestScenarioId = state.scenarioId;
   try {
     const recommendation = await requestJson("/api/recommendations/replacements", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        scenarioId: state.scenarioId,
+        scenarioId: requestScenarioId,
         category: state.activeCategory,
         itemId: state.selectedReplacementId,
       }),
     });
 
+    if (
+      requestVersion !== state.recommendationVersion
+      || requestScenarioId !== state.scenarioId
+    ) return;
     state.selectedReplacementId = null;
     state.outfitMarkedWorn = false;
+    state.userSelectedOutfit = true;
+    state.userSelectionContextKey = getContextKey(recommendation.situation);
     renderContext(recommendation.situation);
     renderOutfit(recommendation);
     showView("today");
@@ -391,6 +449,9 @@ document.querySelector("#apply-replace").addEventListener("click", async () => {
 document.querySelector("#wardrobe-list").addEventListener("click", async (event) => {
   const button = event.target.closest("[data-item-status]");
   if (!button) return;
+  state.userSelectedOutfit = false;
+  state.userSelectionContextKey = null;
+  state.recommendationVersion += 1;
   button.disabled = true;
   try {
     await requestJson(`/api/wardrobe/${encodeURIComponent(button.dataset.itemId)}/status`, {

@@ -176,52 +176,6 @@
     ],
     "weather": null
   },
-  "changingWeather": {
-    "id": "changing-weather",
-    "name": "Changing weather",
-    "currentTime": "08:00",
-    "agenda": [
-      {
-        "id": "lecture",
-        "type": "lecture",
-        "startTime": "09:00",
-        "durationMinutes": 120,
-        "endTime": "11:00"
-      },
-      {
-        "id": "interview",
-        "type": "interview",
-        "startTime": "14:00",
-        "durationMinutes": 60,
-        "endTime": "15:00"
-      },
-      {
-        "id": "sport",
-        "type": "sport",
-        "startTime": "18:00",
-        "durationMinutes": 60,
-        "endTime": "19:00"
-      }
-    ],
-    "weatherTimeline": [
-      {
-        "time": "08:00",
-        "weather": { "temperature": 7, "rainProbability": 10 }
-      },
-      {
-        "time": "11:00",
-        "weather": { "temperature": 18, "rainProbability": 35 }
-      },
-      {
-        "time": "14:00",
-        "weather": { "temperature": 7, "rainProbability": 80 }
-      },
-      {
-        "time": "18:00",
-        "weather": { "temperature": 30, "rainProbability": 0 }
-      }
-    ]
-  },
   "changingActivity": {
     "id": "changing-activity",
     "name": "Changing activity and weather",
@@ -255,6 +209,7 @@
     },
     "weatherTimeline": [
       { "time": "08:00", "weather": { "temperature": 18, "rainProbability": 10 } },
+      { "time": "11:00", "weather": { "temperature": 18, "rainProbability": 35 } },
       { "time": "14:00", "weather": { "temperature": 7, "rainProbability": 80 } },
       { "time": "18:00", "weather": { "temperature": 30, "rainProbability": 0 } }
     ]

@@ -271,7 +271,7 @@
   ]
   #heading(depth: 2)[Scenarios]
   #lvl_4_ab_lvl_2_dwn
-  The prototype defines seven scenarios. Five demonstrate recommendations with available weather
+  The prototype defines six scenarios. Four demonstrate recommendations with available weather
   context (normal scenarios); two demonstrate how the system responds when clothing or weather
   information is unavailable (degraded scenarios). Each scenario has multiple agenda events;
   scenarios with available weather also include changing weather timelines.
@@ -302,13 +302,9 @@
         [At 10:00, a lecture is in progress. An interview follows at 14:00 and sport at 18:00. Weather changes from 18 °C and 10 % rain at 10:00, to 7 °C and 80 % at 14:00, then 30 °C and 0 % at 18:00.],
         [The system selects the current or next agenda event and recalculates the outfit using the weather reading for the simulated time.],
 
-        [Changing weather],
-        [At 08:00, a lecture is scheduled for 09:00. Weather changes from 7 °C and 10 % rain at 08:00, to 18 °C and 35 % at 11:00, 7 °C and 80 % at 14:00, then 30 °C and 0 % at 18:00.],
-        [The system adapts the recommendation to each weather change while following the lecture, interview, and sport agenda.],
-
         [Changing activity and weather],
-        [At 08:00, a lecture is scheduled for 09:00, followed by an interview at 14:00 and sport at 18:00. Weather changes from 18 °C and 10 % rain at 08:00 to 7 °C and 80 % at 14:00, then 30 °C and 0 % at 18:00.],
-        [The system updates both the activity requirements and weather-dependent clothing as simulated time advances.],
+        [At 08:00, a lecture is scheduled for 09:00, followed by an interview at 14:00 and sport at 18:00. Weather changes from 18 °C and 10 % rain at 08:00, to 18 °C and 35 % at 11:00, 7 °C and 80 % at 14:00, then 30 °C and 0 % at 18:00.],
+        [The system updates both the activity requirements and weather-dependent clothing as simulated time advances, including the changing forecast at 11:00.],
       ),
       caption: [Normal Usage Scenarios],
     )
@@ -328,16 +324,12 @@
         align: center,
 
         [Weather unavailable],
-        [At 18:00, a party is scheduled for 20:00, but weather data is unavailable.],
-        [The system identifies temperature and rain probability as missing, does not invent weather values, and returns a recommendation with a warning.],
-
-        [Weather unavailable],
         [At 18:00, a party is scheduled for 20:00. Weather data is unavailable; the agenda also includes earlier lecture and interview events.],
         [The system does not invent temperature or precipitation values and returns a recommendation with a missing-weather warning.],
 
         [Unavailable clothing item],
         [At 07:30, a lecture is scheduled for 09:00. The temperature is 9 °C and rain probability is 90 %. The waterproof coat is dirty.],
-        [The system excludes the unavailable waterproof coat, selects the best available alternative, and warns that no clean waterproof coat is available. Weather and agenda values change later in the day.],
+        [The system excludes the unavailable waterproof coat, selects the best available alternative, and warns that no clean waterproof coat is available. The weather and agenda change later in the day.],
       ),
       caption: [Degraded Usage Scenarios],
     )
