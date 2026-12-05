@@ -38,10 +38,11 @@ function createRecommendationLogger(logger = console) {
       logger.log(`  ${category}:`);
       for (const [index, candidate] of candidates.entries()) {
         const matches = Object.entries(candidate.matches)
-          .map(([name, value]) => `${name}=${value.toFixed(2)}`)
+          .map(([name, value]) => `${name === "waterResistance" ? "water" : name} ${value.toFixed(2)}`)
           .join(", ");
         const status = candidate.item.status || "available";
-        logger.log(`    #${index + 1} ${candidate.item.name}: ${formatScore(candidate.score)}/100 [${status}] (${matches})`);
+        logger.log(`    #${index + 1} ${candidate.item.name} - ${formatScore(candidate.score)}/100 [${status}]`);
+        logger.log(`       Matches: ${matches}`);
       }
     }
 
@@ -53,7 +54,10 @@ function createRecommendationLogger(logger = console) {
     logger.log(`  Compatibility: ${score.compatibility.toFixed(1)}/10`);
     logger.log(`  Final score: ${formatScore(score.finalScore)}/100`);
     logger.log(`  Status: ${status}`);
-    if (warnings.length) logger.log(`  Warnings: ${warnings.join(" | ")}`);
+    if (warnings.length) {
+      logger.log("  Warnings:");
+      for (const warning of warnings) logger.log(`    - ${warning}`);
+    }
     logger.log("================================================\n");
   }
 

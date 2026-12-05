@@ -18,26 +18,23 @@
 #outline(indent: 1.5em, title: [Table of Contents])
 
 #pagebreak()
-// --- List of Figures ---
+// --- List of Figures, Tables, and Abbreviations on one page ---
 #outline(
   title: [List of Figures],
   target: figure.where(kind: image),
 )
-#pagebreak()
+#v(1em)
 #outline(
   title: [List of Tables],
   target: figure.where(kind: table),
 )
-#pagebreak()
-// --- List of Abbreviations ---
+#v(1em)
 #heading(level: 1, outlined: false, numbering: none)[List of Abbreviations]
-#v(3em) // vertical space
+#v(0.6em)
 #for dic in abbreviationsList [
   #for (key, value) in dic [
     / #key: #value
   ]
-
-
 ]
 
 #pagebreak()

@@ -27,11 +27,9 @@
 // Everything below will update automatically.
 // ======================================================
 
-#let main_title = [Graduation Project Report] // Main title displayed at top
-#let presented_for = [Presented in partial fulfillment of the requirements for:] // Subtitle
-#let degree = [ // Degree description (use "\" for line break)
-  Bachelor's Degree in Computer Science \
-  Software engineering and information systems
+#let main_title = [Semester Project Report] // Main title displayed at top
+#let presented_for = [] // Subtitle
+#let degree = [ 
 ]
 
 // University info
@@ -42,7 +40,7 @@
 #let department = [Computer Science Department]
 
 // Student info
-#let student_name = [Student Full Name] // Student full name
+#let student_name = [Ahmed Khalil Sfar] // Student full name
 #let student_label = [Realized by:] // Label before name
 
 // Project info
@@ -51,14 +49,11 @@
 ]
 
 // Jury members
-#let jury_president = [Jury President]
-#let jury_reviewer = [Reviewer]
-#let jury_supervisor = [Professional Supervisor]
-#let jury_pedagogic_advisor = [Pedagogic Advisor]
+#let jury_supervisor = [Mr. Faouzi Moussa]
 
 // Student info
-#let student_class = [Class - N°] // Class and identifier
-#let academic_year = [Academic Year 2025 - 2026]
+#let student_class = [Class IOT1] // Class and identifier
+#let academic_year = [Academic Year 2026 - 2027]
 
 // Asset paths (logos)
 #let logo_fst = "../assets/FSTLOGO.png"
@@ -108,13 +103,12 @@
 
   // This stack ensures the lines stay tight together and centered
   #stack(
-    spacing: 1em,
+    spacing: 0em,
     text(size: 13pt)[#presented_for],
     text(size: 14pt, weight: "regular")[
       #degree
     ],
   )
-  #v(0.2em)
   #text(size: 18pt)[#student_label]
 
   #text(size: 19pt, weight: "bold")[#student_name]
@@ -141,38 +135,25 @@
   columns: (20pt, 0.5fr, 1fr),
   align: (left),
   [],
-  [#text(size: 12pt)[Jury President:
+  [#text(size: 12pt)[
 
-    Reviewer:
 
     Supervised by:
 
-    Pedagogic Advisor:
   ]],
   [#text(size: 12pt, weight: "bold")[
-    #jury_president
-
-    #jury_reviewer
 
     #jury_supervisor
 
-    #jury_pedagogic_advisor
   ]],
 )
 
-#v(1.5em)
 
 // ======================================================
 // STUDENT CLASS BOX
 // ======================================================
-#align(center, block(
-  width: 60%,
-  stroke: (paint: black, thickness: 0.5pt),
-  inset: (y: 8pt),
-  text(size: 16pt, [#student_class]),
-))
 
-#v(1.5em)
+#v(12cm)
 
 // ======================================================
 // ACADEMIC YEAR FOOTER

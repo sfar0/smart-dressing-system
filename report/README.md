@@ -1,7 +1,7 @@
 # SmartDress Report
 
-The report is written in Typst. Its source is organized into front matter and four
-chapters, with figure placeholders for the user journey and component architecture.
+The report is written in Typst. Its source is organized into front matter and five chapters that
+follow the course brief, plus an unnumbered bibliography at the end of Chapter 5.
 
 ## 1) Prerequisites
 
@@ -37,20 +37,26 @@ docker run --rm -v "$(pwd):/work" ghcr.io/typst/typst:0.14.2 \
 
 - Cover and institution details: `front/cover_page.typ`
 - Abstract and front matter: `front/abstract.typ`, `front/navigation.typ`
-- Project overview and requirements: `chapters/project-overview-requirements.typ`
-- Context modeling and interpretation: `chapters/context-modeling-and-interpretation.typ`
-- User tasks and usage scenarios: `chapters/user-tasks-and-scenarios.typ`
-- System design, implementation, and evaluation: `chapters/system-design-implementation-evaluation.typ`
+- Chapter 1, problem setting: `chapters/project-overview-requirements.typ`
+- Chapter 2, context model: `chapters/context-modeling-and-interpretation.typ`
+- Chapter 3, HMI design: `chapters/hmi-design-and-adaptation.typ`
+- Chapter 4, prototype: `chapters/prototype-and-simulator.typ`
+- Chapter 5, evaluation: `chapters/evaluation-and-critical-review.typ`
 - References: `references.bib`
-- Figure drawing instructions: `table-of-contents.md` and the placeholders in the chapters
+- Chapter layout and page budget notes: `table-of-contents.md`
 
 Personal cover-page and jury fields still need to be filled in before submission.
+
+The chapter template uses the original full-page chapter divider: a title block, the chapter
+outline with section page numbers, and 12 pt body text. The compiled report is 34 pages (A4) with
+this style, which exceeds the 25-page limit; the original style was kept on purpose.
 
 ## Reference helpers
 
 Available helpers from `_lib/utils.typ`:
 
 - `#figureref(<label>)`: clickable figure reference
+- `#tableref(<label>, "Table")`: clickable table reference
 - `#titleref(<label>)`: clickable section reference
 - `#note[...]`: note callout
 - `#definition[...]`: definition callout
@@ -73,3 +79,5 @@ As shown in #figureref(<fig_arch>), the flow is introduced in #titleref(<sec_ove
 - `typst: command not found`: use Docker commands above.
 - Broken image/logo: verify relative file paths.
 - Chapter not shown: ensure it is included in `main.typ`.
+- Page count exceeded: reduce figure/table sizes or condense prose. The original full-page chapter
+  dividers are kept intentionally, so the report currently exceeds the 25-page limit.

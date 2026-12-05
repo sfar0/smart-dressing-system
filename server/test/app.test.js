@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createApp } = require("../app");
 const scenarioData = require("../data/scenarios.json");
-const { calculateQuantile } = require("../domain/scoring");
+const { isRankWorseThanTopHalf } = require("../domain/scoring");
 
 let server;
 let baseUrl;
@@ -84,12 +84,17 @@ test("reports missing weather fields and returns a warning status", async () => 
   assert.match(recommendation.warnings.join(" "), /Weather missing: temperature and rain probability/);
 });
 
-test("calculates the 75th percentile using linear interpolation", () => {
-  assert.equal(calculateQuantile([0, 10, 20, 30], 0.75), 22.5);
-  assert.equal(calculateQuantile([], 0.75), null);
+test("warns only below the top 50% rank", () => {
+  assert.equal(isRankWorseThanTopHalf(2, 4), false);
+  assert.equal(isRankWorseThanTopHalf(3, 4), true);
+  assert.equal(isRankWorseThanTopHalf(50, 100), false);
+  assert.equal(isRankWorseThanTopHalf(51, 100), true);
+  assert.equal(isRankWorseThanTopHalf(1, 1), false);
 });
 
 test("weather timeline changes temperature and rain probability with simulated time", async () => {
+  const initialWardrobeResponse = await fetch(`${baseUrl}/api/wardrobe`);
+  const initialWardrobe = await initialWardrobeResponse.json();
   const firstResponse = await fetch(`${baseUrl}/api/recommendations`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -138,9 +143,35 @@ test("weather timeline changes temperature and rain probability with simulated t
   assert.equal(fourth.situation.referenceEvent.type, "sport");
   assert.equal(fourth.situation.weather.temperature.temperature, 30);
   assert.equal(fourth.situation.weather.precipitation.rainProbability, 0);
+
+  const wornItemIds = Object.values(fourth.outfit).map((item) => item.id);
+  const wornResponse = await fetch(`${baseUrl}/api/wardrobe/worn`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scenarioId: "changing-activity", itemIds: wornItemIds }),
+  });
+  const worn = await wornResponse.json();
+  assert.equal(wornResponse.status, 200);
+  assert.ok(worn.items.every((item) => item.status === "clean"));
+
+  const resetResponse = await fetch(`${baseUrl}/api/scenarios/reset`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scenarioId: "changing-activity" }),
+  });
+  const reset = await resetResponse.json();
+  assert.equal(resetResponse.status, 200);
+  assert.equal(reset.situation.currentTime, "08:00");
+  assert.equal(reset.situation.referenceEvent.type, "lecture");
+  assert.equal(reset.situation.weather.temperature.temperature, 18);
+  const resetWardrobe = new Map(reset.wardrobe.map((item) => [item.id, item]));
+  for (const initialItem of initialWardrobe) {
+    assert.equal(resetWardrobe.get(initialItem.id).status, initialItem.status);
+    assert.equal(resetWardrobe.get(initialItem.id).lastWorn, initialItem.lastWorn);
+  }
 });
 
-test("warns when the selected clean coat falls below its category Q75", async () => {
+test("warns when the rainy outfit does not include a waterproof layer", async () => {
   const response = await fetch(`${baseUrl}/api/recommendations`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -151,10 +182,106 @@ test("warns when the selected clean coat falls below its category Q75", async ()
 
   assert.equal(response.status, 200);
   assert.notEqual(recommendation.outfit.outerLayer.id, "navy-waterproof-coat");
-  assert.match(warnings, /less suitable coat or jacket/);
-  assert.match(warnings, /the waterproof coat is dirty/);
+  assert.match(warnings, /No clean waterproof coat was available/);
   assert.doesNotMatch(warnings, /Navy waterproof coat/);
   assert.doesNotMatch(warnings, /75th-percentile|suitability threshold|rank \d+ of \d+/);
+});
+
+test("shows one generic wardrobe note for multiple dirty clothing fallbacks", async () => {
+  const itemsToMarkDirty = [
+    "gray-wool-sweater",
+    "white-oxford-shirt",
+    "dark-formal-trousers",
+    "beige-chinos",
+    "brown-ankle-boots",
+    "black-formal-shoes",
+  ];
+  const markedDirty = [];
+
+  try {
+    for (const itemId of itemsToMarkDirty) {
+      const response = await fetch(`${baseUrl}/api/wardrobe/${itemId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "dirty" }),
+      });
+      assert.equal(response.status, 200);
+      markedDirty.push(itemId);
+    }
+
+    const response = await fetch(`${baseUrl}/api/recommendations`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scenarioId: "rainy-interview" }),
+    });
+    const recommendation = await response.json();
+    const fallbackWarnings = recommendation.warnings.filter((warning) =>
+      warning === "We chose the best clean clothes available. Please check your wardrobe for dirty clothes.");
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(fallbackWarnings, [
+      "We chose the best clean clothes available. Please check your wardrobe for dirty clothes.",
+    ]);
+    assert.match(recommendation.warnings.join(" "), /No clean waterproof coat was available/);
+  } finally {
+    for (const itemId of markedDirty) {
+      await fetch(`${baseUrl}/api/wardrobe/${itemId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "inLaundry" }),
+      });
+      await fetch(`${baseUrl}/api/wardrobe/${itemId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "clean" }),
+      });
+    }
+  }
+});
+
+test("does not count the outer layer toward the two-item wardrobe warning", async () => {
+  const itemsToMarkDirty = [
+    "gray-wool-sweater",
+    "white-oxford-shirt",
+    "gray-wool-coat",
+  ];
+  const markedDirty = [];
+
+  try {
+    for (const itemId of itemsToMarkDirty) {
+      const response = await fetch(`${baseUrl}/api/wardrobe/${itemId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "dirty" }),
+      });
+      assert.equal(response.status, 200);
+      markedDirty.push(itemId);
+    }
+
+    const response = await fetch(`${baseUrl}/api/recommendations`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scenarioId: "rainy-interview" }),
+    });
+    const recommendation = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.doesNotMatch(recommendation.warnings.join(" "), /We chose the best clean clothes available/);
+    assert.match(recommendation.warnings.join(" "), /No clean waterproof coat was available/);
+  } finally {
+    for (const itemId of markedDirty) {
+      await fetch(`${baseUrl}/api/wardrobe/${itemId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "inLaundry" }),
+      });
+      await fetch(`${baseUrl}/api/wardrobe/${itemId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "clean" }),
+      });
+    }
+  }
 });
 
 test("supports item replacement", async () => {
@@ -211,11 +338,18 @@ test("clean clothing can be marked dirty manually", async () => {
   assert.equal(item.lastWorn, cleanItem.lastWorn);
 });
 
-test("marking an outfit worn updates status and last-worn date", async () => {
+test("marking an outfit worn updates last-worn date and dirties it after three days", async () => {
+  const resetResponse = await fetch(`${baseUrl}/api/scenarios/reset`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scenarioId: "rainy-interview" }),
+  });
+  assert.equal(resetResponse.status, 200);
+
   const recommendationResponse = await fetch(`${baseUrl}/api/recommendations`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ scenarioId: "hot-lecture" }),
+    body: JSON.stringify({ scenarioId: "rainy-interview" }),
   });
   const recommendation = await recommendationResponse.json();
   const itemIds = Object.values(recommendation.outfit).map((item) => item.id);
@@ -223,13 +357,49 @@ test("marking an outfit worn updates status and last-worn date", async () => {
   const response = await fetch(`${baseUrl}/api/wardrobe/worn`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ scenarioId: "hot-lecture", itemIds }),
+    body: JSON.stringify({ scenarioId: "rainy-interview", itemIds }),
   });
   const result = await response.json();
   assert.equal(response.status, 200);
   assert.equal(result.items.length, itemIds.length);
-  assert.ok(result.items.every((item) => item.status === "dirty"));
+  assert.ok(result.items.every((item) => item.status === "clean"));
   assert.ok(result.items.every((item) => item.lastWorn === result.date));
+  assert.equal(result.nextEvent.startTime, "14:00");
+
+  const updatedRecommendationResponse = await fetch(`${baseUrl}/api/recommendations`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scenarioId: "rainy-interview" }),
+  });
+  const updatedRecommendation = await updatedRecommendationResponse.json();
+  assert.equal(updatedRecommendation.situation.currentTime, "14:00");
+  assert.equal(updatedRecommendation.situation.referenceEvent.type, "lecture");
+
+  clockNow += 2 * 24 * 60 * 1000 / 60;
+  const beforeExpiryResponse = await fetch(`${baseUrl}/api/recommendations`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scenarioId: "rainy-interview" }),
+  });
+  const beforeExpiry = await beforeExpiryResponse.json();
+  const beforeExpiryWardrobe = new Map(beforeExpiry.wardrobe.map((item) => [item.id, item]));
+  assert.ok(itemIds.every((itemId) => beforeExpiryWardrobe.get(itemId).status === "clean"));
+
+  clockNow += 24 * 60 * 1000 / 60;
+  const expiryResponse = await fetch(`${baseUrl}/api/recommendations`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scenarioId: "rainy-interview" }),
+  });
+  const expired = await expiryResponse.json();
+  const expiredWardrobe = new Map(expired.wardrobe.map((item) => [item.id, item]));
+  assert.ok(itemIds.every((itemId) => expiredWardrobe.get(itemId).status === "dirty"));
+
+  await fetch(`${baseUrl}/api/scenarios/reset`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scenarioId: "rainy-interview" }),
+  });
 });
 
 test("clothing can move through laundry and return to clean", async () => {

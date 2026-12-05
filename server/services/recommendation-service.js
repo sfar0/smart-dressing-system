@@ -2,7 +2,7 @@ const { interpretContext } = require("../domain/context");
 const {
   filterAvailableItems,
   calculateItemScore,
-  calculateQuantile,
+  isRankWorseThanTopHalf,
   calculateOutfitScore,
 } = require("../domain/scoring");
 
@@ -13,11 +13,8 @@ const CATEGORY_LABELS = {
   outerLayer: "coat or jacket",
   shoes: "pair of shoes",
 };
-const AVAILABILITY_LABELS = {
-  dirty: "dirty",
-  inLaundry: "in laundry",
-};
-const FALLBACK_WARNING_QUANTILE = 0.75;
+const FALLBACK_WARNING_MESSAGE =
+  "We chose the best clean clothes available. Please check your wardrobe for dirty clothes.";
 
 function getScenarioInputs(scenario, simulationTime) {
   const timeMinutes = simulationTime.currentTime.split(":").reduce(
@@ -75,6 +72,7 @@ function createRecommendation({
   const rankedItemsByCategory = {};
   const outfit = {};
   const warnings = [];
+  let dirtyFallbackCategoryCount = 0;
 
   for (const category of context.requirements.requiredCategories) {
     const availableItems = new Set(filterAvailableItems(wardrobe, category));
@@ -111,25 +109,19 @@ function createRecommendation({
     outfit[category] = chosen.item;
     scoredItems[category] = chosen;
 
-    const threshold = calculateQuantile(
-      rankedItems.map(({ score: itemScore }) => itemScore),
-      FALLBACK_WARNING_QUANTILE,
-    );
-    if (threshold !== null && chosen.score < threshold) {
+    const chosenRank = rankedItems.findIndex(({ item }) => item.id === chosen.item.id) + 1;
+    if (isRankWorseThanTopHalf(chosenRank, rankedItems.length)) {
       const betterUnavailable = rankedItems
-        .filter(({ item, score: itemScore }) =>
-          itemScore > chosen.score && !availableItems.has(item))
-        .slice(0, 2)
-        .map(({ item }) => {
-          const itemLabel = category === "outerLayer" && item.waterResistance === "waterproof"
-            ? "the waterproof coat"
-            : `a ${CATEGORY_LABELS[category]}`;
-          return `${itemLabel} is ${AVAILABILITY_LABELS[item.status] || "unavailable"}`;
-        });
-      warnings.push(betterUnavailable.length
-        ? `We chose a less suitable ${CATEGORY_LABELS[category]} because ${betterUnavailable.join(", ")}.`
-        : `The clean ${CATEGORY_LABELS[category]} may be a weaker match.`);
+        .slice(0, chosenRank - 1)
+        .some(({ item }) => !availableItems.has(item));
+      if (betterUnavailable && category !== "outerLayer") {
+        dirtyFallbackCategoryCount += 1;
+      }
     }
+  }
+
+  if (dirtyFallbackCategoryCount >= 2) {
+    warnings.push(FALLBACK_WARNING_MESSAGE);
   }
 
   if (
@@ -215,7 +207,8 @@ function createRecommendationService(repositories, logger, simulationClock) {
     }
     if (replacement) validateReplacement(replacement);
     const simulationTime = simulationClock.getTime(scenario);
-    return createRecommendation({
+    repositories.wardrobe.expireWornItems(simulationTime.date);
+    const recommendation = createRecommendation({
       scenario,
       wardrobe: repositories.wardrobe.list(),
       profile: repositories.profile.get(),
@@ -224,6 +217,21 @@ function createRecommendationService(repositories, logger, simulationClock) {
       logger,
       simulationTime,
     });
+    return { ...recommendation, wardrobe: repositories.wardrobe.list() };
+  }
+
+  function resetScenario(scenarioId) {
+    if (!repositories.scenarios.findById(scenarioId)) {
+      const error = new Error(`Unknown scenarioId "${scenarioId}".`);
+      error.code = "SCENARIO_NOT_FOUND";
+      throw error;
+    }
+    simulationClock.reset(scenarioId);
+    repositories.wardrobe.reset();
+    return {
+      ...recommend(scenarioId),
+      wardrobe: repositories.wardrobe.list(),
+    };
   }
 
   function markOutfitWorn(itemIds, scenarioId) {
@@ -245,7 +253,25 @@ function createRecommendationService(repositories, logger, simulationClock) {
     }
     const simulationTime = simulationClock.getTime(scenario);
     const items = repositories.wardrobe.markWorn(itemIds, simulationTime.date);
-    return { items, date: simulationTime.date };
+    const context = interpretContext({
+      ...getScenarioInputs(scenario, simulationTime),
+      userProfile: repositories.profile.get(),
+    });
+    const eventBoundary = context.referenceEvent?.state === "upcoming"
+      ? context.referenceEvent.startTime
+      : simulationTime.currentTime;
+    const nextEvent = (scenario.agenda || [])
+      .filter((event) => event.startTime > eventBoundary)
+      .sort((first, second) => first.startTime.localeCompare(second.startTime))[0] || null;
+    if (nextEvent) {
+      simulationClock.advanceTo(
+        scenario,
+        nextEvent.startTime,
+        simulationTime.date,
+        simulationTime.currentTime,
+      );
+    }
+    return { items, date: simulationTime.date, nextEvent };
   }
 
   function updateClothingStatus(itemId, status) {
@@ -257,7 +283,7 @@ function createRecommendationService(repositories, logger, simulationClock) {
     return repositories.wardrobe.updateStatus(itemId, status);
   }
 
-  return { recommend, markOutfitWorn, updateClothingStatus };
+  return { recommend, resetScenario, markOutfitWorn, updateClothingStatus };
 }
 
 module.exports = { createRecommendationService };

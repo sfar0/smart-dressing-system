@@ -90,14 +90,8 @@ function calculateItemScore(item, requirements, preferences, referenceDate) {
   };
 }
 
-function calculateQuantile(values, quantile) {
-  if (!values.length) return null;
-  const sorted = [...values].sort((first, second) => first - second);
-  const position = (sorted.length - 1) * quantile;
-  const lowerIndex = Math.floor(position);
-  const upperIndex = Math.ceil(position);
-  const fraction = position - lowerIndex;
-  return sorted[lowerIndex] + (sorted[upperIndex] - sorted[lowerIndex]) * fraction;
+function isRankWorseThanTopHalf(rank, itemCount) {
+  return itemCount > 1 && rank > itemCount / 2;
 }
 
 function calculateCompatibilityScore(outfit) {
@@ -145,6 +139,6 @@ function calculateOutfitScore(scoredItems, outfit) {
 module.exports = {
   filterAvailableItems,
   calculateItemScore,
-  calculateQuantile,
+  isRankWorseThanTopHalf,
   calculateOutfitScore,
 };

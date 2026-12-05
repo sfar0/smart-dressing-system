@@ -6,7 +6,6 @@
 
 //cover page ( to change the margin on the  cover page go to cover_page.typ)
 #include "front/cover_page.typ"
-#pagebreak()
 
 #set heading(numbering: "1.1.1")
 // begin section
@@ -31,8 +30,9 @@
 #show heading.where(level: 5): set heading(outlined: false)
 #include "chapters/project-overview-requirements.typ"
 #include "chapters/context-modeling-and-interpretation.typ"
-#include "chapters/user-tasks-and-scenarios.typ"
-#include "chapters/system-design-implementation-evaluation.typ"
+#include "chapters/hmi-design-and-adaptation.typ"
+//#include "chapters/prototype-and-simulator.typ"
+#include "chapters/evaluation-and-critical-review.typ"
 #pagebreak()
 #show bibliography: it => {
   set page(
@@ -49,7 +49,7 @@
     text(size: 14pt, weight: "bold")[#h]
     v(0.8em)
   }
-  set heading(numbering: "1.", outlined: false)
+  set heading(numbering: none, outlined: false)
   it
 }
 #bibliography("references.bib", style: "ieee", full: true)

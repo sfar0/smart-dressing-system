@@ -1,27 +1,35 @@
 # Report Structure
 
-The report is organized into four chapters:
+The report is organized into five chapters that follow the course brief:
 
-1. **Project Overview and Requirements** — problem, scope, functional and non-functional
-   requirements, assumptions, and success criteria.
-2. **Context Modeling and Interpretation** — context dimensions, data sources, interpretation rules, and missing
-   context behavior.
-3. **User Tasks and Usage Scenarios** — user task decomposition, normal and degraded scenarios,
-   accelerated time simulation, and user journey.
-4. **System Design, Implementation, and Evaluation** — component responsibilities,
-   request flow, scoring, API, wardrobe lifecycle, verification, limitations, and conclusion.
+1. **Problem Setting** — problem statement, usage setting, user needs, project scope,
+   requirements overview, working assumptions, success criteria, conclusion.
+2. **Context Model** — the PUE model, static and dynamic variables, real and simulated sources,
+   raw data to situation, requirements, task analysis, user journey, nominal and degraded
+   scenarios.
+3. **HMI Design** — the collect–analyse–decide–act loop, screens, adaptation mechanisms, ECA
+   rules, initiative, explainability, control, stability.
+4. **Prototype** — realized scope, operations, tests, scoring, simulator clock, selection,
+   controls, the seven-state walkthrough, failures, realization gaps.
+5. **Evaluation** — protocol, tasks, measures, automated results, scenario results, dimension
+   results, heuristics, corrected issues, open issues, limits, privacy, contributions,
+   perspectives, conclusion.
 
 The front matter contains the abstract, table of contents, lists of figures and tables, and
-abbreviations. A bibliography follows the chapters. Dedication and acknowledgment pages are
-optional and are not included in the compiled report until personalized text is available.
+abbreviations. The bibliography is an unnumbered section at the end of Chapter 5; there is no sixth
+chapter. Dedication and acknowledgment pages are optional and are not included in the compiled
+report until personalized text is available.
 
-## Figure placeholders to draw
+## Page budget
 
-The report contains labeled placeholders. Replace each placeholder with a diagram:
+The course brief asks for at most 25 pages, including the cover, front matter, figures, tables,
+bibliography, and any annexes. The report uses the original full-page chapter dividers (title block
+plus chapter outline) and 12 pt body text, as requested. With this style it compiles to 34 pages
+(A4), which exceeds the 25-page limit; the original look was kept deliberately.
 
-- **User journey:** open application → load data → view situation and outfit → replace an item
-  or request an alternative; optional path to mark worn, send to laundry, and mark clean.
-- **UML component diagram:** Interface, Express API (Routes and Controller), Recommendation
-  Service, Context Interpreter, Scoring Engine, Simulation Clock, JSON Repository, and Logger.
-  Show directed dependencies and label JSON scenario/profile/wardrobe data; do not show a
-  database component.
+## Reused figures
+
+- `assets/context_pic.drawio.png` — context dimensions (PUE), Chapter 2.
+- `assets/main_taskactivity_activity.png` — user journey, Chapter 2.
+- `assets/components.png` — component architecture supporting the adaptation loop, Chapter 3.
+- `assets/ui.drawio.png` — recommendation screen and replacement view, Chapter 3.

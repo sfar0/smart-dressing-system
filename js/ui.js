@@ -85,7 +85,10 @@ function formatSituation(situation) {
     weatherIcon,
     eventLabel,
     weather,
-    backgroundColor: TEMP_COLORS[situation.temperature] || COLORS.mildSoft,
+    backgroundColor:
+      situation.precipitation === "rainy" || situation.temperature === "cold"
+        ? COLORS.coldSoft
+        : TEMP_COLORS[situation.temperature] || COLORS.mildSoft,
   };
 }
 
@@ -166,10 +169,7 @@ function renderOutfit(recommendation) {
   explanation.classList.toggle("warning", warning);
   if (recommendation.warnings.length) {
     const warningList = document.createElement("ul");
-    const visibleWarnings = recommendation.warnings.length > 3
-      ? [...recommendation.warnings.slice(0, 2), "Other outfit details also need attention."]
-      : recommendation.warnings;
-    for (const message of visibleWarnings) {
+    for (const message of recommendation.warnings) {
       const item = document.createElement("li");
       item.textContent = message;
       warningList.append(item);
@@ -302,6 +302,13 @@ async function loadRecommendation() {
       requestVersion !== state.recommendationVersion
       || requestScenarioId !== state.scenarioId
     ) return;
+    if (
+      Array.isArray(recommendation.wardrobe)
+      && JSON.stringify(state.wardrobe) !== JSON.stringify(recommendation.wardrobe)
+    ) {
+      state.wardrobe = recommendation.wardrobe;
+      renderWardrobe();
+    }
     renderContext(recommendation.situation);
     if (state.userSelectedOutfit) {
       if (getContextKey(recommendation.situation) === state.userSelectionContextKey) {
@@ -355,6 +362,35 @@ document.addEventListener("click", (event) => {
 
 document.querySelector("#scenario-select").addEventListener("change", changeScenario);
 document.querySelector("#scenario-select-bar").addEventListener("change", changeScenario);
+document.querySelector("#reset-scenario").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  const requestScenarioId = state.scenarioId;
+  const requestVersion = ++state.recommendationVersion;
+  button.disabled = true;
+  state.outfitMarkedWorn = false;
+  state.userSelectedOutfit = false;
+  state.userSelectionContextKey = null;
+  try {
+    const recommendation = await requestJson("/api/scenarios/reset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scenarioId: requestScenarioId }),
+    });
+    if (
+      requestVersion !== state.recommendationVersion
+      || requestScenarioId !== state.scenarioId
+    ) return;
+    state.wardrobe = recommendation.wardrobe;
+    renderWardrobe();
+    renderContext(recommendation.situation);
+    renderOutfit(recommendation);
+    if (!document.querySelector("#replace-view").hidden) renderReplacement();
+  } catch (error) {
+    showError(error);
+  } finally {
+    button.disabled = false;
+  }
+});
 document.querySelector("#another-button").addEventListener("click", async () => {
   state.recommendationVersion += 1;
   const requestVersion = state.recommendationVersion;

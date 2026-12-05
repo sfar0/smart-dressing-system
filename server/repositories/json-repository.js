@@ -5,6 +5,13 @@ const PREFERRED_STYLES = new Set(["classic", "casual", "sporty"]);
 const PREFERRED_COLORS = new Set([
   "beige", "black", "blue", "brown", "gray", "green", "navy", "white",
 ]);
+const DAYS_UNTIL_DIRTY = 3;
+
+function addDays(date, days) {
+  const result = new Date(`${date}T00:00:00.000Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
 
 function readJson(fileName) {
   const filePath = path.join(__dirname, "..", "data", fileName);
@@ -13,6 +20,11 @@ function readJson(fileName) {
 
 function createJsonRepositories() {
   const wardrobe = readJson("wardrobe.json");
+  const initialWardrobeState = new Map(wardrobe.map(({ id, status, lastWorn }) => [
+    id,
+    { status, lastWorn },
+  ]));
+  const dirtyOnDateByItemId = new Map();
   const profile = readJson("profile.json");
   const scenarios = readJson("scenarios.json");
 
@@ -23,6 +35,15 @@ function createJsonRepositories() {
       },
       findById(itemId) {
         return wardrobe.find((item) => item.id === itemId) || null;
+      },
+      reset() {
+        dirtyOnDateByItemId.clear();
+        for (const item of wardrobe) {
+          const initialState = initialWardrobeState.get(item.id);
+          item.status = initialState.status;
+          item.lastWorn = initialState.lastWorn;
+        }
+        return wardrobe;
       },
       markWorn(itemIds, date) {
         const items = itemIds.map((itemId) => wardrobe.find((item) => item.id === itemId));
@@ -37,10 +58,20 @@ function createJsonRepositories() {
           throw error;
         }
         for (const item of items) {
-          item.status = "dirty";
           item.lastWorn = date;
+          dirtyOnDateByItemId.set(item.id, addDays(date, DAYS_UNTIL_DIRTY));
         }
         return items;
+      },
+      expireWornItems(date) {
+        for (const item of wardrobe) {
+          const dirtyOnDate = dirtyOnDateByItemId.get(item.id);
+          if (dirtyOnDate && date >= dirtyOnDate) {
+            if (item.status === "clean") item.status = "dirty";
+            dirtyOnDateByItemId.delete(item.id);
+          }
+        }
+        return wardrobe;
       },
       updateStatus(itemId, status) {
         const item = wardrobe.find((entry) => entry.id === itemId);
@@ -59,6 +90,7 @@ function createJsonRepositories() {
           error.code = "INVALID_ITEM_STATUS";
           throw error;
         }
+        dirtyOnDateByItemId.delete(item.id);
         item.status = status;
         return item;
       },

@@ -50,7 +50,20 @@ function createSimulationClock({ minutesPerSecond = 10, now = Date.now } = {}) {
     sessions.delete(scenarioId);
   }
 
-  return { getTime, reset };
+  function advanceTo(scenario, targetTime, currentDate, currentTime) {
+    const startDate = new Date(`${currentDate}T00:00:00.000Z`);
+    const targetMinutes = parseTime(targetTime);
+    if (targetMinutes < parseTime(currentTime)) {
+      startDate.setUTCDate(startDate.getUTCDate() + 1);
+    }
+    sessions.set(scenario.id, {
+      startedAt: now(),
+      startDate,
+      startMinutes: targetMinutes,
+    });
+  }
+
+  return { getTime, reset, advanceTo };
 }
 
 module.exports = { createSimulationClock };

@@ -27,6 +27,20 @@ function createRecommendationController(service) {
     }
   }
 
+  function resetScenario(request, response) {
+    const { scenarioId } = request.body || {};
+    if (typeof scenarioId !== "string" || !scenarioId.trim()) {
+      const error = new Error("A valid scenarioId is required.");
+      error.code = "INVALID_REQUEST";
+      return sendError(response, error);
+    }
+    try {
+      return response.json(service.resetScenario(scenarioId));
+    } catch (error) {
+      return sendError(response, error);
+    }
+  }
+
   function replace(request, response) {
     const { scenarioId, category, itemId } = request.body || {};
     try {
@@ -83,7 +97,7 @@ function createRecommendationController(service) {
     }
   }
 
-  return { recommend, replace, alternative, markWorn, updateClothingStatus };
+  return { recommend, resetScenario, replace, alternative, markWorn, updateClothingStatus };
 }
 
 module.exports = { createRecommendationController };

@@ -1,19 +1,14 @@
 #heading(outlined: false, numbering: none)[Abstract]
 #v(1em)
 
-SmartDress is a context-aware outfit recommendation prototype. It combines simulated time,
-agenda events, weather information, user preferences, and wardrobe availability to select and
-score an outfit using a deterministic, rule-based expert system. Its backend interprets context,
-filters unavailable clothes, and returns a recommendation with an explanation and warnings when
-information is missing or a suitable item is unavailable. An accelerated server-side clock
-allows the demonstration to show changes in events and weather over time. Users can replace an
-item, request another outfit, and update clothing status after wearing or laundering it. The
-prototype uses predefined JSON data and in-memory wardrobe updates; it does not connect to live
-calendar or weather services. Tests verify scenario recommendations, time transitions,
-missing-context behavior, and wardrobe lifecycle operations.
+SmartDress is a context-aware outfit recommendation prototype. It relies on simulated contextual
+data. A rule-based expert system interprets the context, scores the outfit, and returns a
+recommendation with warnings for missing data. An accelerated clock simulates weather and
+schedule changes. Users maintain full control by replacing items, requesting new outfits, or
+updating clothing status. The prototype runs on predefined JSON data without live services. Tests
+verify the scenarios, time transitions, and wardrobe lifecycle
 
 #v(0.5em)
-*Keywords:* context-aware computing, outfit recommendation, context modeling, simulated time,
+Keywords: context-aware computing, outfit recommendation, context modeling, simulated time,
 wardrobe, adaptive interface.
-
 #pagebreak()
