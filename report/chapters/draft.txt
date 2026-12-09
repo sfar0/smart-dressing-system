@@ -1,0 +1,10 @@
+  #figure(
+    table(
+      columns: (0.9fr, 2.1fr, 1.2fr, 1.2fr),
+      table.header([*Dimension*], [*Variables*], [*Real source*], [*Prototype source*]),
+      [Person / User], [Static: preferred style. Preferred colors. \\ Dynamic: current need. Declared action.], [Onboarding. Profile. User action.], [`profile.json`. Preferences screen.],
+      [Platform], [Static: smartphone. Touch screen. Browser. \\ Dynamic: network. Screen size. Orientation. Attention.], [Device API. Browser. Network.], [Mobile browser. Express. No GPS. No calendar.],
+      [Environment], [Static: garment attributes. Category. Color. Warmth. Protection. Formality. \\ Dynamic: date. Time. Agenda. Weather. Item status. Last worn.], [Clock. Calendar. Weather API. Location. Wardrobe.], [`scenarios.json`. `wardrobe.json`. Simulated clock.],
+    ),
+    caption: [PUE variables with sources],
+  )<tab_pue>

@@ -1,83 +1,46 @@
 # SmartDress
 
-SmartDress is a mobile-first outfit recommendation prototype. It adapt to context to recommend
-outfit for the user.
+SmartDress is a context-aware outfit recommendation prototype.
+It selects an outfit from the user's wardrobe based on the current situation
+(agenda, weather, time) and user preferences.
 
-## Project flow
+## Run
 
-```text
-context → situation → outfit requirements → clothing matching → outfit scoring → recommendation → explanation and warnings
+```bash
+cd server
+npm install
+npm start
 ```
 
-## Technology
+Open `http://localhost:3000`. The Express app serves both the frontend and the
+`/api` endpoints.
 
-The prototype uses:
+Run tests:
 
-- HTML
-- CSS
-- vanilla JavaScript
-- predefined JavaScript data
-
-The recommendation logic is kept separate from the interface so that it can
-be tested and understood independently.
+```bash
+cd server
+npm test
+```
 
 ## Project structure
 
 ```text
 ihm/
-├── index.html
-├── reset.css
+├── index.html          # Frontend UI
 ├── styles.css
-├── js/
-└── docs/
+├── js/ui.js            # UI rendering / API client
+├── server/
+│   ├── app.js
+│   ├── routes/         # API routes
+│   ├── controllers/    # Request handling
+│   ├── services/       # Recommendation orchestration
+│   ├── domain/         # Context + scoring rules
+│   ├── repositories/   # JSON data access
+│   ├── data/           # Scenarios, wardrobe, profile
+│   └── test/           # Automated tests
+└── report/             # Project report (Typst/PDF)
 ```
 
-The `js/` directory contains the implementation modules:
+## Report
 
-```text
-js/
-├── data.js
-├── context.js
-├── scoring.js
-├── recommendation.js
-└── ui.js
-```
-
-## Implementation order
-
-1. Create the wardrobe, profile, weather, agenda, and scenario data.
-2. Create a baisic interface
-3. Transform raw context into an interpreted situation.
-4. Implement clothing matching and scoring.
-5. Build and select the best complete outfit.
-6. Add fallback statuses and warning messages.
-7. Connect the recommendation engine to the interface.
-8. refine the interface to follow norms and patterns.
-9. Test all demonstration scenarios.
-
-## Documentation
-
-Read the complete project documentation in [docs/](./docs/).
-
-Start with the [development guide](./docs/development/development-guide.md),
-then read the individual theory documents below.
-
-Important documents:
-
-- [Wardrobe](./docs/context/context-wardrobe.md)
-- [Situation rules](./docs/rules/context-situation-rules.md)
-- [Matching rules](./docs/rules/context-matching-rules.md)
-- [Scenarios](./docs/context/scenarios.md)
-- [Sources and design references](./docs/design/sources.md)
-
-## Prototype scenarios
-
-The prototype demonstrates:
-
-- rainy interview
-- hot lecture
-- busy agenda
-- unavailable clothing
-- unavailable weather
-- changing weather
-- changing activity
+The documentation is in [`report/`](./report/) (source: `report/main.typ`, PDF: `report/main.pdf`).

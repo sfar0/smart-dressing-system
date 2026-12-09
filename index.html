@@ -1,10 +1,134 @@
-<html>
+<!doctype html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Dressing Intelligent</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1c2433">
+  <title>SmartDress — Today's outfit</title>
   <link rel="stylesheet" href="reset.css">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-lockup">
+        <p class="brand-name">SmartDressing</p>
+        <span class="brand-caption">Context-aware wardrobe</span>
+      </div>
+      <div class="scenario-bar">
+        <label for="scenario-select-bar">Scenario</label>
+        <div class="scenario-select-row">
+          <select id="scenario-select-bar" class="scenario-select-bar"></select>
+          <button class="scenario-reset" id="reset-scenario" type="button" title="Restart scenario and reset wardrobe" aria-label="Restart scenario and reset wardrobe">↺</button>
+        </div>
+      </div>
+    </header>
 
+    <main>
+      <nav class="screen-navigation" id="screen-navigation" aria-label="Main navigation">
+        <p class="section-label">Navigation</p>
+        <div class="screen-navigation-grid">
+          <button class="screen-nav-item is-active" type="button" data-view="today"><img
+                                                                  src="assets/outfit_icon.png"
+                                                                  class="button-outfit-icon"/>
+                                                                  <span>Today's outfit</span></button>
+          <button class="screen-nav-item" type="button" data-view="replace">⟳ <span>Replace an item</span></button>
+          <button class="screen-nav-item" type="button" data-view="wardrobe"><img
+                                                                  src="assets/wardrobe_icon.png"
+                                                                  class="button-wardrobe-outfit-icon"/> <span>Wardrobe</span></button>
+          <button class="screen-nav-item" type="button" data-view="preferences">⚙ <span>Preferences</span></button>
+        </div>
+      </nav>
+      <section class="view is-active" id="today-view" aria-labelledby="today-title">
+        <div class="intro">
+          <h2 id="today-title">Outfit of the day</h2>
+        </div>
+
+        <select id="scenario-select" class="select-control scenario-field" aria-hidden="true" tabindex="-1"></select>
+
+        <article class="outfit-card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Recommendation</p>
+              <h2 id="recommendation-status">Your current selection</h2>
+            </div>
+            <span class="status-badge" id="status-badge">✓ Complete</span>
+          </div>
+          <div class="outfit-stage">
+            <div class="outfit-side outfit-side-left" id="outfit-side-left"></div>
+            <article class="context-card" aria-live="polite">
+              <div class="context-main">
+                <div class="context-weather-date">
+                  <img class="context-weather-icon" src="assets/cloud-rain-solid-full.svg">
+                  <span id="context-date">Today</span>
+                </div>
+                <strong id="context-summary">—</strong>
+              </div>
+              <div class="context-tags" id="context-tags"></div>
+              <div class="outfit-center" id="outfit-center"></div>
+            </article>
+            <div class="outfit-side outfit-side-right" id="outfit-side-right"></div>
+          </div>
+          <div class="explanation" id="explanation"></div>
+        </article>
+
+        <div class="actions">
+          <button class="button button-primary" type="button" id="confirm-button">Mark as worn</button>
+          <button class="button button-secondary" type="button" id="another-button">Another option</button>
+        </div>
+        <p class="recommendation-note">This outfit is a suggestion. Replace any item if it doesn't suit you.</p>
+      </section>
+
+      <section class="view" id="replace-view" aria-labelledby="replace-title" hidden>
+        <div class="intro">
+          <h2 id="replace-title">Replace an item</h2>
+        </div>
+        <div class="context-card compact" id="replace-context"></div>
+        <p class="section-label">Choose a category</p>
+        <div class="category-tabs" id="category-tabs"></div>
+        <div class="replace-current" id="replace-current"></div>
+        <p class="section-label"> Choose from your wardrobe</p>
+        <p class="muted" id="available-count"></p>
+        <div class="alternative-list" id="alternative-list"></div>
+        <div class="actions sticky-actions">
+          <button class="button button-secondary" type="button" id="cancel-replace">Cancel</button>
+          <button class="button button-primary" type="button" id="apply-replace" disabled>Apply</button>
+        </div>
+      </section>
+
+      <section class="view" id="wardrobe-view" aria-labelledby="wardrobe-title" hidden>
+        <div class="intro">
+          <p class="eyebrow">Wardrobe</p>
+          <h2 id="wardrobe-title">Your clothes and accessories.</h2>
+        </div>
+        <div class="wardrobe-list" id="wardrobe-list"></div>
+      </section>
+
+      <section class="view" id="preferences-view" aria-labelledby="preferences-title" hidden>
+        <div class="intro">
+          <p class="eyebrow">Preferences</p>
+          <h2 id="preferences-title">Profile and settings.</h2>
+        </div>
+        <article class="settings-card">
+          <form id="preferences-form">
+            <label class="field-label" for="preferred-style">Preferred style</label>
+            <select class="select-control" id="preferred-style" name="preferredStyle">
+              <option value="classic">Classic</option>
+              <option value="casual">Casual</option>
+              <option value="sporty">Sporty</option>
+            </select>
+            <fieldset class="preference-colors">
+              <legend class="field-label">Preferred colors</legend>
+              <div class="color-options" id="preferred-colors"></div>
+            </fieldset>
+            <button class="button button-primary" type="submit" id="save-preferences">Save preferences</button>
+            <p class="preference-message" id="preferences-message" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+      </section>
+    </main>
+
+  </div>
+  <script src="js/ui.js?v=12"></script>
+</body>
 </html>

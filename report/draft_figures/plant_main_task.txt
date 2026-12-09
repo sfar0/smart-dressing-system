@@ -1,0 +1,22 @@
+@startuml
+title Main User Task: Obtain an Outfit
+
+start
+
+:Select a situation;
+:Review the recommended outfit;
+
+while (Satisfied with the outfit?) is (no)
+  if (Choose how to adjust) then (Replace one item)
+    :Choose a clothing category;
+    :Select a replacement item;
+  else (Request another outfit)
+    :Request another complete outfit;
+  endif
+  :Review the updated outfit;
+endwhile (yes)
+
+:Confirm the outfit;
+stop
+
+@enduml
